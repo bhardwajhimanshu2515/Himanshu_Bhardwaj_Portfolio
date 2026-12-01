@@ -61,5 +61,18 @@
       "https://www.helpnetsecurity.com/2026/11/26/1password-breach-github-customer-records/",
       "https://socradar.io/blog/1password-breach-employee-github-account/"
     ]
+  },
+  {
+    "date": "2026-12-01",
+    "slug": "usb2shell-linux-root",
+    "title": "Plug in a USB stick. Get root.",
+    "file": "2026-12-01-usb2shell-linux-root.pdf",
+    "topic_summary": "usb2shell (CVE-2026-98232), disclosed 30 Nov 2026 by Drivesec: a Linux kernel SCSI bug in Command Duration Limits code (Linux 6.5+) lets a malicious USB storage device leak up to 64 bytes of kernel stack and write one byte out of bounds; researchers got root on stock Debian 6.12 with physical access. Fixed in 6.6.158, 6.12.112, 6.18.54, 7.2.8 and 7.3 (upstream fix 9 Sep 2026).",
+    "sources": [
+      "https://usb2shell.com/",
+      "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=3d676e458fe0c566f5a62753dc696b6a862fc412",
+      "https://securityonline.info/cve-2026-98232-usb2shell-linux-vulnerability/",
+      "https://cybersecuritynews.com/new-usb2shell-attack/"
+    ]
   }
 ]
