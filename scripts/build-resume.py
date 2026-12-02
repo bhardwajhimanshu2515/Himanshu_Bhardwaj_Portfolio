@@ -2,6 +2,9 @@
 Run with Python packages reportlab, python-docx, and pypdf installed.
 """
 from pathlib import Path
+import reportlab
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
 from xml.sax.saxutils import escape
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, PageBreak, KeepTogether
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -15,7 +18,13 @@ from pypdf import PdfReader
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "public"
 NAME = "Himanshu-Bhardwaj-Resume-2026"
-summary = "Senior Product Engineer with 5+ years of experience building full-stack web applications across utilities, healthcare, and HR technology. Strong expertise in React, TypeScript, Node.js, REST APIs, and enterprise .NET integrations. Delivered a 20% reduction in application load time, 30% improvement in development efficiency, and 25% fewer system crashes through performance optimization, reusable components, and production debugging."
+summary = "Senior Product Engineer with 5+ years of experience building full-stack applications across utilities, healthcare, and HR technology. Builds with React, TypeScript, Node.js, and REST APIs. Built a Claude integration for scheduled publishing and released a React library for LLM usage and cost observability."
+projects = [
+ ("Postline | Claude connector", "Built a TypeScript MCP connector that drafts, schedules, and publishes LinkedIn posts through Claude, using OAuth 2.1, Cloudflare Workers, and background scheduling."),
+ ("TokenCharts | npm package author", "Published tokencharts v0.1.0, a React and TypeScript library for monitoring LLM token usage, spend, latency, and cache savings across providers."),
+ ("react-gauge-chart | Maintainer", "Earned maintainer access after 9 merged pull requests, fixing SSR crashes, re-render loops, and needle animation bugs."),
+ ("Linux kernel | Accepted patch", "Wrote a C fix for channel-specific scale and offset lookup in IIO userspace tools, accepted by subsystem maintainer Jonathan Cameron."),
+]
 skills = [
  ("Frontend", "React.js, Redux, Redux Toolkit, JavaScript, TypeScript, HTML, CSS, SCSS, Material UI, Ionic React"),
  ("Backend and APIs", "Node.js, Express.js, REST APIs, .NET integration, GraphQL, AWS AppSync"),
@@ -52,9 +61,12 @@ roles = [
   "Improved deployment workflows using Heroku and Netlify."
  ]),
 ]
+font_dir = Path(reportlab.__file__).resolve().parent / "fonts"
+pdfmetrics.registerFont(TTFont("ResumeSans", str(font_dir / "Vera.ttf")))
+pdfmetrics.registerFont(TTFont("ResumeSans-Bold", str(font_dir / "VeraBd.ttf")))
 styles = getSampleStyleSheet()
 for name, size, leading, after in [("Name",24,28,5),("Subtitle",11,15,7),("Contact",9,13,3),("Section",10,14,8),("Role",10.5,14,3),("Meta",9,13,5),("Copy",10,14,7),("BulletCopy",10,14,5)]:
- styles.add(ParagraphStyle(name, fontName="Helvetica-Bold" if name in ["Name","Section","Role"] else "Helvetica", fontSize=size, leading=leading, spaceAfter=after, textColor=HexColor("#182925"), alignment=TA_LEFT))
+ styles.add(ParagraphStyle(name, fontName="ResumeSans-Bold" if name in ["Name","Section","Role"] else "ResumeSans", fontSize=size, leading=leading, spaceAfter=after, textColor=HexColor("#182925"), alignment=TA_LEFT))
 styles["Section"].spaceBefore = 12
 styles["Section"].keepWithNext = True
 styles["BulletCopy"].leftIndent = 10
@@ -89,15 +101,18 @@ add("HIMANSHU BHARDWAJ", "Name")
 add("SENIOR PRODUCT ENGINEER | FULL-STACK DEVELOPMENT", "Subtitle")
 add("Noida, India | +91 7014296319 | bhardwajhimanshu2515@gmail.com", "Contact")
 add("linkedin.com/in/mern-full-stack-developer", "Contact")
-add("github.com/bhardwajhimanshu2515", "Contact")
+add("himanshubhardwaj.com | github.com/bhardwajhimanshu2515", "Contact")
 add("PROFESSIONAL SUMMARY", "Section")
 add(summary)
+add("AI PROJECTS AND OPEN SOURCE", "Section")
+for title, description in projects:
+ add(title + " - " + description, "Copy")
 add("TECHNICAL SKILLS", "Section")
 for label, value in skills:
  add(label + ": " + value)
 add("PROFESSIONAL EXPERIENCE", "Section")
 for index, (title, company, date, product, bullets) in enumerate(roles):
- if index == 2:
+ if index == 1:
   story.append(PageBreak())
   doc.add_page_break()
   add("PROFESSIONAL EXPERIENCE (CONTINUED)", "Section")
@@ -117,7 +132,7 @@ doc.save(OUT / (NAME + ".docx"))
 reader = PdfReader(pdf)
 text = "\n".join(page.extract_text() for page in reader.pages)
 assert len(reader.pages) == 2, f"Expected two pages, found {len(reader.pages)}"
-for token in ["HIMANSHU BHARDWAJ","PROFESSIONAL SUMMARY","TECHNICAL SKILLS","Alectra Builder","American Water","Claimocity","Emplify","Poornima University","7014296319"]:
+for token in ["HIMANSHU BHARDWAJ","PROFESSIONAL SUMMARY","TECHNICAL SKILLS","Alectra Builder","American Water","Claimocity","Emplify","Poornima University","7014296319","Postline","tokencharts","react-gauge-chart","Linux kernel"]:
  assert token in text, f"Missing extracted text: {token}"
 assert text.index("PROFESSIONAL SUMMARY") < text.index("TECHNICAL SKILLS") < text.index("PROFESSIONAL EXPERIENCE")
 print(f"Verified: {len(reader.pages)} pages, {len(text.split())} extractable words, all roles and contact details present.")
