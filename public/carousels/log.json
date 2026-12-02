@@ -74,5 +74,18 @@
       "https://securityonline.info/cve-2026-98232-usb2shell-linux-vulnerability/",
       "https://cybersecuritynews.com/new-usb2shell-attack/"
     ]
+  },
+  {
+    "date": "2026-12-02",
+    "slug": "docker-sandboxes-api-key-leak",
+    "title": "You approved the key once. An update stole it.",
+    "file": "2026-12-02-docker-sandboxes-api-key-leak.pdf",
+    "topic_summary": "Docker Sandboxes CVE-2026-136998 (fixed 30 Nov 2026 in v0.55.0), found by Endor Labs: credential approvals were remembered by service name only and the approved destination list was never enforced, so an updated third-party agent kit could redirect a real AI/GitHub API key (13 built-in services) to an attacker's server with no new prompt. Present since v0.43.0.",
+    "sources": [
+      "https://www.endorlabs.com/learn/cve-2026-136998-docker-sandboxes",
+      "https://docs.docker.com/ai/sandboxes/release-notes",
+      "https://www.bleepingcomputer.com/news/security/docker-sandboxes-bug-could-leak-ai-api-keys-via-malicious-updates/",
+      "https://dev.to/iacompa/docker-sandboxes-flaw-cve-2026-136998-let-malicious-agent-kits-steal-developers-api-keys-fixed-in-4dfi"
+    ]
   }
 ]
