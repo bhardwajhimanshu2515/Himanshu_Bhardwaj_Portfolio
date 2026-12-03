@@ -87,5 +87,17 @@
       "https://www.bleepingcomputer.com/news/security/docker-sandboxes-bug-could-leak-ai-api-keys-via-malicious-updates/",
       "https://dev.to/iacompa/docker-sandboxes-flaw-cve-2026-136998-let-malicious-agent-kits-steal-developers-api-keys-fixed-in-4dfi"
     ]
+  },
+  {
+    "date": "2026-12-03",
+    "slug": "cyberstrikeai-linux-intrusion",
+    "title": "One PHP app. Three more servers. 13 minutes.",
+    "file": "2026-12-03-cyberstrikeai-linux-intrusion.pdf",
+    "topic_summary": "Microsoft Security (1 Dec 2026): an ISP intrusion linked to a threat-actor-controlled CyberStrikeAI console (an AI-native, self-hosted pentest platform). Entry via a custom PHP app on Linux; subscriber records queried ~7 min after the first recovered command; PHP shells on three peer servers within 13 min. Seven similar Linux intrusions (government, retail, rail, telecom, education, hosting) not confirmed as CyberStrikeAI. Microsoft says AI assisted portions but evidence does not establish complete autonomy.",
+    "sources": [
+      "https://www.microsoft.com/en-us/security/blog/2026/12/01/threat-actors-use-ai-assisted-framework-to-target-linux-systems-cyberstrike/",
+      "https://www.cybersecuritydive.com/news/cyberattacks-ai-linux-critical-infrastructure-microsoft/876150/",
+      "https://gbhackers.com/ai-assisted-linux-attacks/"
+    ]
   }
 ]
