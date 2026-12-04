@@ -99,5 +99,18 @@
       "https://www.cybersecuritydive.com/news/cyberattacks-ai-linux-critical-infrastructure-microsoft/876150/",
       "https://gbhackers.com/ai-assisted-linux-attacks/"
     ]
+  },
+  {
+    "date": "2026-12-04",
+    "slug": "linux-ipv6-firewall-bypass",
+    "title": "One byte. 21 years. IPv6 slips past your firewall.",
+    "file": "2026-12-04-linux-ipv6-firewall-bypass.pdf",
+    "topic_summary": "Linux kernel CVE-2026-139281 (CVE published 30 Nov 2026, CVSS 9.1 per kernel CNA/Red Hat): a u8 offset in find_prev_fhdr() in IPv6 conntrack fragment reassembly (nf_conntrack_reasm.c, since Linux 2.6.15/2006) wraps on long extension-header chains, so conntrack records one destination while the kernel delivers to another, letting crafted IPv6 fragments bypass netfilter firewall rules. One-line fix in 7.4-rc1 and stable 5.10.275/5.15.226/6.1.193/6.6.163/6.12.119/6.18.65/7.3.6; RHEL 8 patched 3 Dec (RHSA-2026:107608); Debian stable and Ubuntu pending.",
+    "sources": [
+      "https://thehackernews.com/2026/12/critical-21-year-old-linux-kernel-flaw.html",
+      "https://breachnews.com/research/linux-netfilter-cve-2026-139281-ipv6-firewall-bypass/",
+      "https://thecybersecguru.com/news/cve-2026-139281-linux-ipv6-firewall-bypass/",
+      "https://access.redhat.com/security/cve/cve-2026-139281"
+    ]
   }
 ]
