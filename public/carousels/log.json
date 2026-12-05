@@ -112,5 +112,19 @@
       "https://thecybersecguru.com/news/cve-2026-139281-linux-ipv6-firewall-bypass/",
       "https://access.redhat.com/security/cve/cve-2026-139281"
     ]
+  },
+  {
+    "date": "2026-12-05",
+    "slug": "big-tech-post-quantum-statement",
+    "title": "8 tech giants. One message: go post-quantum now.",
+    "file": "2026-12-05-big-tech-post-quantum-statement.pdf",
+    "topic_summary": "Joint statement (2 Dec 2026) from Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and Oracle backing U.S. government guidance to move to NIST post-quantum cryptography algorithms and accelerate migration ASAP; NSA advisory cites discoveries by leading AI companies, while a joint ONCD/NSA/CISA statement says no immediate widespread threat. Developer angle: inventory RSA/ECC, hybrid ML-KEM in TLS (OpenSSL 3.5) and SSH (OpenSSH 10), crypto agility.",
+    "sources": [
+      "https://openai.com/index/joint-statement-post-quantum-cryptography/",
+      "https://www.anthropic.com/news/joint-statement-post-quantum-cryptography",
+      "https://www.macrumors.com/2026/12/03/apple-backs-warning-ai-threat-encryption/",
+      "https://www.openssl.org/",
+      "https://www.openssh.com/releasenotes.html"
+    ]
   }
 ]
