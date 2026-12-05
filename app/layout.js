@@ -3,7 +3,6 @@ import "./lab.css";
 import "./scroll-chapters.css";
 import "./portfolio-ux.css";
 import "./subpage.css";
-import { PortfolioEntrance } from "./portfolio-entrance";
 
 const siteUrl = "https://himanshubhardwaj.com";
 const title = "Himanshu Bhardwaj — Senior Product Engineer";
@@ -81,18 +80,13 @@ export default function RootLayout({ children }) {
             __html: `(function(){try{var t=localStorage.getItem("theme");if(!t)t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.setAttribute("data-theme",t)}catch(e){}})()`,
           }}
         />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){if(location.pathname!=="/"||location.hash||matchMedia("(prefers-reduced-motion: reduce)").matches)return;try{if(localStorage.getItem("portfolio-entrance-seen"))return}catch(e){}try{if(sessionStorage.getItem("portfolio-entrance-seen"))return}catch(e){}var r=document.documentElement;r.setAttribute("data-portfolio-entrance","");setTimeout(function(){if(!r.hasAttribute("data-portfolio-entrance-active"))r.removeAttribute("data-portfolio-entrance")},4000)})()`,
-          }}
-        />
       </head>
       <body>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
         />
-        <PortfolioEntrance>{children}</PortfolioEntrance></body>
+        {children}</body>
     </html>
   );
 }
