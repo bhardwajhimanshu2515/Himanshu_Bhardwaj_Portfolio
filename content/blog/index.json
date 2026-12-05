@@ -8,7 +8,8 @@
       "description": "Amazon, Apple, Google, Microsoft, OpenAI and others urge a fast move to NIST post-quantum cryptography. What it means for TLS, SSH, JWTs and signing keys.",
       "href": "/blog/big-tech-post-quantum-cryptography",
       "cover": "/blog/big-tech-post-quantum-cryptography/cover.webp",
-      "coverAlt": "Title card: 8 tech giants, one message: go post-quantum now"
+      "coverAlt": "Title card: 8 tech giants, one message: go post-quantum now",
+      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7534836774729265152/"
     },
     {
       "kind": "carousel",
@@ -17,7 +18,8 @@
       "description": "",
       "href": "/carousels/2026-12-04-linux-ipv6-firewall-bypass.pdf",
       "cover": null,
-      "coverAlt": ""
+      "coverAlt": "",
+      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7534474373920071680/"
     },
     {
       "kind": "carousel",
@@ -26,7 +28,8 @@
       "description": "",
       "href": "/carousels/2026-12-03-cyberstrikeai-linux-intrusion.pdf",
       "cover": null,
-      "coverAlt": ""
+      "coverAlt": "",
+      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7534111986394038272/"
     }
   ]
 }

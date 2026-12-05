@@ -2,6 +2,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import carousels from "../public/carousels/log.json";
+import linkedinByDate from "../content/blog/linkedin.json";
+
+// LinkedIn post for an article or carousel: the article's own field first, then the date map.
+export const linkedinFor = item => item.linkedin || linkedinByDate[item.date] || null;
 
 const DIR = path.join(process.cwd(), "content", "blog");
 

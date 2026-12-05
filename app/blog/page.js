@@ -1,6 +1,6 @@
 import { SubpageShell, Breadcrumbs, breadcrumbLd } from "../subpage";
 import { siteUrl, shareImage } from "../site-data";
-import { getPosts, getCarouselOnly, formatDate, readingMinutes } from "../blog-data";
+import { getPosts, getCarouselOnly, formatDate, readingMinutes, linkedinFor } from "../blog-data";
 
 const title = "Blog: AI, Security & Engineering Notes | Himanshu Bhardwaj";
 const description = "Articles by Himanshu Bhardwaj on AI, security, Linux and open source, written for developers: what happened, why it matters and what to do about it.";
@@ -47,12 +47,13 @@ export default function BlogIndex() {
           <h2><a href={`/blog/${p.slug}`}>{p.title}</a></h2>
           <p>{p.description}</p>
           <a className="text-link" href={`/blog/${p.slug}`}>Read the article →</a>
+          {linkedinFor(p) && <a className="text-link blog-li" href={linkedinFor(p)} target="_blank" rel="noopener">LinkedIn post ↗</a>}
         </div>
       </article>)}
     </section>}
     {carousels.length > 0 && <section className="sub-section" aria-labelledby="carousels-title">
       <div><span className="eyebrow">ARCHIVE</span><h2 id="carousels-title">LinkedIn carousels</h2><p>Earlier posts, as slide decks.</p></div>
-      <ul className="sub-list">{carousels.map((c, i) => <li key={c.file}><span>{String(i + 1).padStart(2, "0")}</span><div><h3><a href={`/carousels/${encodeURIComponent(c.file)}`} target="_blank" rel="noopener">{c.title}</a></h3><p>{formatDate(c.date)} · PDF carousel</p></div></li>)}</ul>
+      <ul className="sub-list">{carousels.map((c, i) => <li key={c.file}><span>{String(i + 1).padStart(2, "0")}</span><div><h3><a href={`/carousels/${encodeURIComponent(c.file)}`} target="_blank" rel="noopener">{c.title}</a></h3><p>{formatDate(c.date)} · PDF carousel{linkedinFor(c) && <> · <a href={linkedinFor(c)} target="_blank" rel="noopener">LinkedIn post ↗</a></>}</p></div></li>)}</ul>
     </section>}
   </SubpageShell>;
 }

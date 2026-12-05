@@ -20,6 +20,7 @@ export function Blogs() {
           <h3><a href={post.href} {...ext}>{post.title}</a></h3>
           {post.description && <p>{post.description}</p>}
           <a className="text-link" href={post.href} {...ext}>{external ? "Read the carousel ↗" : "Read the article →"}</a>
+          {post.linkedin && <a className="text-link blog-li" href={post.linkedin} target="_blank" rel="noreferrer">LinkedIn post ↗</a>}
         </article>;
       })}
     </div>

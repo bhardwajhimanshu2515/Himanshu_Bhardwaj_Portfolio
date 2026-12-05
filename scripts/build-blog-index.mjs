@@ -10,11 +10,13 @@ const posts = fs.existsSync(dir)
       .map(f => JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"))).filter(p => !p.draft)
   : [];
 const carousels = JSON.parse(fs.readFileSync(path.join(root, "public", "carousels", "log.json"), "utf8"));
+const linkedinPath = path.join(dir, "linkedin.json");
+const linkedinByDate = fs.existsSync(linkedinPath) ? JSON.parse(fs.readFileSync(linkedinPath, "utf8")) : {};
 const written = new Set(posts.map(p => p.carousel).filter(Boolean));
 
 const entries = [
-  ...posts.map(p => ({ kind: "article", date: p.date, title: p.title, description: p.description, href: `/blog/${p.slug}`, cover: p.cover?.src || null, coverAlt: p.cover?.alt || "" })),
-  ...carousels.filter(c => !written.has(c.file)).map(c => ({ kind: "carousel", date: c.date, title: c.title, description: "", href: `/carousels/${encodeURIComponent(c.file)}`, cover: null, coverAlt: "" })),
+  ...posts.map(p => ({ kind: "article", date: p.date, title: p.title, description: p.description, href: `/blog/${p.slug}`, cover: p.cover?.src || null, coverAlt: p.cover?.alt || "", linkedin: p.linkedin || linkedinByDate[p.date] || null })),
+  ...carousels.filter(c => !written.has(c.file)).map(c => ({ kind: "carousel", date: c.date, title: c.title, description: "", href: `/carousels/${encodeURIComponent(c.file)}`, cover: null, coverAlt: "", linkedin: linkedinByDate[c.date] || null })),
 ].sort((a, b) => b.date.localeCompare(a.date));
 
 fs.mkdirSync(dir, { recursive: true });

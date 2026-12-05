@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { SubpageShell, Breadcrumbs, ContactCta, breadcrumbLd } from "../../subpage";
 import { siteUrl } from "../../site-data";
-import { getPosts, getPost, formatDate, readingMinutes } from "../../blog-data";
+import { getPosts, getPost, formatDate, readingMinutes, linkedinFor } from "../../blog-data";
 import { RichText, plain } from "../rich-text";
 
 export const dynamicParams = false;
@@ -41,6 +41,7 @@ export default async function PostPage({ params }) {
   const all = getPosts();
   const related = all.filter(x => x.slug !== p.slug).slice(0, 3);
   const url = `${siteUrl}/blog/${p.slug}`;
+  const li = linkedinFor(p);
   const crumbs = [["Home", "/"], ["Blog", "/blog"], [p.title, `/blog/${p.slug}`]];
   const jsonLd = {
     "@context": "https://schema.org",
@@ -60,6 +61,7 @@ export default async function PostPage({ params }) {
         keywords: (p.tags || []).join(", "),
         inLanguage: "en",
         ...(p.sources?.length ? { citation: p.sources.map(s => s.url) } : {}),
+        ...(li ? { discussionUrl: li, sameAs: [li] } : {}),
       },
       breadcrumbLd(siteUrl, crumbs),
     ],
@@ -75,6 +77,7 @@ export default async function PostPage({ params }) {
           <span>By <a href="/">Himanshu Bhardwaj</a></span>
           <time dateTime={p.date}>{formatDate(p.date)}</time>
           <span>{readingMinutes(p)} min read</span>
+          {li && <a href={li} target="_blank" rel="noopener">Discuss on LinkedIn ↗</a>}
         </div>
       </header>
       <Figure image={p.cover} priority />
@@ -88,6 +91,7 @@ export default async function PostPage({ params }) {
           {s.image && <Figure image={s.image} />}
         </section>)}
         {p.takeaway && <aside className="post-takeaway"><strong>My take: </strong><RichText text={p.takeaway} /></aside>}
+        {li && <p className="post-linkedin">I first shared this on LinkedIn. <a href={li} target="_blank" rel="noopener">Join the discussion there ↗</a></p>}
         {p.carousel && <p className="post-carousel">Prefer slides? <a href={`/carousels/${encodeURIComponent(p.carousel)}`} target="_blank" rel="noopener">See this as a LinkedIn carousel (PDF) ↗</a></p>}
         {p.sources?.length > 0 && <section className="post-sources" aria-labelledby="sources-title">
           <h2 id="sources-title">Sources</h2>

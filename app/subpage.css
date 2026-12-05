@@ -76,3 +76,5 @@
 .post-carousel{font-family:var(--mono);font-size:11px;color:var(--muted)}
 .post-sources ol{font-size:13px}
 @media(max-width:760px){.blog-card{grid-template-columns:1fr}.post-body{font-size:15px}}
+.blog-li{margin-left:22px}
+.post-linkedin{font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:18px;margin-top:28px}
