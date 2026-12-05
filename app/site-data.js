@@ -137,4 +137,6 @@ export const projects = [
   },
 ];
 
+export const shareImage = { url: "/portfolio-share-v2.jpg", width: 1200, height: 630, alt: "Portfolio of Himanshu Bhardwaj, Senior Product Engineer, with an orange holographic sphere" };
+
 export const ldJson = data => JSON.stringify(data).replace(/</g, "\\u003c");

@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { SubpageShell, Breadcrumbs, ContactCta, breadcrumbLd } from "../../subpage";
-import { siteUrl, services, projects } from "../../site-data";
+import { siteUrl, services, projects, shareImage } from "../../site-data";
 
 export const dynamicParams = false;
 
@@ -16,8 +16,8 @@ export async function generateMetadata({ params }) {
     title: p.title,
     description: p.description,
     alternates: { canonical: `/projects/${p.slug}` },
-    openGraph: { type: "article", url: `/projects/${p.slug}`, title: p.title, description: p.description },
-    twitter: { title: p.title, description: p.description },
+    openGraph: { type: "article", url: `/projects/${p.slug}`, title: p.title, description: p.description, images: [shareImage] },
+    twitter: { card: "summary_large_image", title: p.title, description: p.description, images: [shareImage] },
   };
 }
 

@@ -1,5 +1,5 @@
 import { SubpageShell, Breadcrumbs, ContactCta, breadcrumbLd } from "./subpage";
-import { siteUrl, services, projects } from "./site-data";
+import { siteUrl, services, projects, shareImage } from "./site-data";
 
 export function serviceMetadata(slug) {
   const s = services.find(x => x.slug === slug);
@@ -7,8 +7,8 @@ export function serviceMetadata(slug) {
     title: s.title,
     description: s.description,
     alternates: { canonical: `/${s.slug}` },
-    openGraph: { type: "website", url: `/${s.slug}`, title: s.title, description: s.description },
-    twitter: { title: s.title, description: s.description },
+    openGraph: { type: "website", url: `/${s.slug}`, title: s.title, description: s.description, images: [shareImage] },
+    twitter: { card: "summary_large_image", title: s.title, description: s.description, images: [shareImage] },
   };
 }
 
