@@ -20,6 +20,7 @@ export const metadata = {
   title: { default: title, template: "%s" },
   description,
   alternates: { canonical: "/" },
+  verification: { google: "yybZ7Cjb-8cZn6p9HDUUxvuRrbqwcMBmAf1-K3K-sFw" },
   openGraph: {
     type: "website",
     url: "/",
