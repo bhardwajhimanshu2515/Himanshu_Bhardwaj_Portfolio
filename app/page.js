@@ -7,6 +7,8 @@ import { Blogs } from "./blogs";
 import { RobotGuide } from "./robot-guide";
 import { useScrollChapters } from "./scroll-chapters";
 import cinematicStyles from "./cinematic.module.css";
+import { ThemeToggle } from "./theme-toggle";
+import { services, projects } from "./site-data";
 const email = "bhardwajhimanshu2515@gmail.com";
 const linkedin = "https://www.linkedin.com/in/mern-full-stack-developer";
 const github = "https://github.com/bhardwajhimanshu2515";
@@ -220,17 +222,18 @@ function ConnectionPanel() {
     <div className="resume-package"><div><span className="eyebrow">RÉSUMÉ PACKAGE</span><p>Experience, skills, and results.</p></div><div><a href="/Himanshu-Bhardwaj-Resume-2026.pdf" download>PDF ↓</a><a href="/Himanshu-Bhardwaj-Resume-2026.docx" download>DOCX ↓</a></div></div>
   </div>;
 }
-function ThemeToggle() {
-  const flip = () => {
-    const root = document.documentElement;
-    const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
-    root.setAttribute("data-theme", next);
-    try { localStorage.setItem("theme", next); } catch {}
-  };
-  return <button className="theme-toggle" onClick={flip} aria-label="Switch between light and dark theme" title="Switch theme">
-    <svg className="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" /><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" /></svg>
-    <svg className="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" /></svg>
-  </button>;
+function WorkWithMe() {
+  const proof = { "mcp-server-development": ["Postline", "/projects/postline", "a Claude connector for LinkedIn"], "npm-package-development": ["react-gauge-chart", "/projects/react-gauge-chart", "270k+ monthly downloads"] };
+  return <section id="work-with-me" data-motion-chapter="work-with-me" className="section wrap two-column work-with-me" aria-labelledby="work-with-me-title">
+    <div className="section-aside"><span className="eyebrow">WORK WITH ME</span><h2 id="work-with-me-title">Need an MCP server<br /><em>or an npm package?</em></h2><p>Alongside my full-time role, I build custom MCP servers and npm packages for teams that want them done properly.</p><a className="text-link" href="#contact">Get in touch ↗</a></div>
+    <div className="service-grid">{services.map(s => { const [name, href, note] = proof[s.slug]; return <article className="service-card" key={s.slug}>
+      <span className="eyebrow">{s.eyebrow}</span>
+      <h3>{s.name}</h3>
+      <p>{s.intro}</p>
+      <p className="service-proof">PROOF: <a href={href}>{name}</a>, {note}</p>
+      <div className="actions"><a className="button" href={`/${s.slug}`}>See the service <span aria-hidden="true">→</span></a><a className="text-link" href={`mailto:${email}?subject=${encodeURIComponent(s.name)}`}>Email me <span aria-hidden="true">↗</span></a></div>
+    </article>; })}</div>
+  </section>;
 }
 export default function Home() {
   const [menu, setMenu] = useState(false);
@@ -238,7 +241,7 @@ export default function Home() {
   const menuRef = useRef(null);
   const [currentSection, setCurrentSection] = useState("overview");
   useEffect(() => {
-    const sections = ["overview", "projects", "open-source", "experience", "expertise", "blogs", "contact"]
+    const sections = ["overview", "work-with-me", "projects", "open-source", "experience", "expertise", "blogs", "contact"]
       .map(id => document.getElementById(id)).filter(Boolean);
     let frame = 0;
     const update = () => {
@@ -273,7 +276,7 @@ export default function Home() {
     <a className="skip" href="#main-content">Skip to content</a>
     <header className="header">
       <a className="brand" href="#overview" aria-label="Himanshu Bhardwaj home"><span className="brand-icon">h/</span> himanshu<span className="brand-extension">.dev</span></a>
-      <nav id="navigation" className={menu ? "open" : ""} aria-label="Main navigation">{[["Overview","overview"],["Projects","projects"],["Open source","open-source"],["Experience","experience"],["Expertise","expertise"],["Blogs","blogs"],["Contact","contact"]].map(([name,id]) => <a key={id} href={`#${id}`} aria-current={currentSection === id ? "location" : undefined} onClick={() => setMenu(false)}>{name}</a>)}</nav>
+      <nav id="navigation" className={menu ? "open" : ""} aria-label="Main navigation">{[["Overview","overview"],["Work with me","work-with-me"],["Projects","projects"],["Open source","open-source"],["Experience","experience"],["Expertise","expertise"],["Blogs","blogs"],["Contact","contact"]].map(([name,id]) => <a key={id} href={`#${id}`} aria-current={currentSection === id ? "location" : undefined} onClick={() => setMenu(false)}>{name}</a>)}</nav>
       <CommandPalette />
       <ThemeToggle />
       <a className="header-download" href="/Himanshu-Bhardwaj-Resume-2026.pdf" download>Download résumé <span aria-hidden="true">↓</span></a>
@@ -296,6 +299,7 @@ export default function Home() {
         </div>
         <div className="impact-strip">{[["5+","Years of engineering experience"],["20%","Lower application load time¹"],["30%","Higher development efficiency¹"],["25%","Fewer system crashes¹"]].map(([metric,label],index) => <div key={metric}><span className="metric-index">0{index + 1} / {["EXPERIENCE","PERFORMANCE","VELOCITY","RELIABILITY"][index]}</span><strong>{metric}</strong><span>{label}</span></div>)}</div><p className="metric-note">¹ Results from my work on American Water at Smart Energy Water.</p>
       </section>
+      <WorkWithMe />
       <Projects onSignal={step => setSignal({ step })} />
       <section data-motion-chapter="lab" className="project-lab wrap" aria-labelledby="lab-title">
         <div className="lab-introduction"><span className="eyebrow">INSIDE THE WORK / 001</span><h2 id="lab-title">Systems thinking.<br /><em>Production proof.</em></h2><p>Explore the technologies and outcomes behind three products I helped build.</p><div className="lab-index"><span>01—03</span><p>UTILITIES<br />HEALTHCARE<br />HR TECHNOLOGY</p></div><a href="#experience" className="text-link">Read the engineering history ↗</a></div>

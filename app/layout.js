@@ -2,11 +2,12 @@ import "./globals.css";
 import "./lab.css";
 import "./scroll-chapters.css";
 import "./portfolio-ux.css";
+import "./subpage.css";
 import { PortfolioEntrance } from "./portfolio-entrance";
 
 const siteUrl = "https://himanshubhardwaj.com";
 const title = "Himanshu Bhardwaj — Senior Product Engineer";
-const description = "Senior Product Engineer building full-stack products for utilities, healthcare and HR tech. Creator of Postline, a Claude connector for LinkedIn.";
+const description = "Senior Product Engineer who builds custom MCP servers and npm packages. Creator of Postline, a Claude connector, and maintainer of react-gauge-chart.";
 const shareImage = {
   url: "/portfolio-share-v2.jpg",
   width: 1200,
@@ -16,7 +17,7 @@ const shareImage = {
 
 export const metadata = {
   metadataBase: new URL(siteUrl),
-  title,
+  title: { default: title, template: "%s" },
   description,
   alternates: { canonical: "/" },
   openGraph: {
@@ -47,12 +48,17 @@ const jsonLd = {
       image: `${siteUrl}/himanshu-portrait.jpg`,
       description,
       worksFor: { "@type": "Organization", name: "Smart Energy Water" },
-      knowsAbout: ["React", "Next.js", "Node.js", "Full-stack development", "Linux kernel"],
+      knowsAbout: ["Model Context Protocol", "MCP servers", "npm packages", "React", "TypeScript", "Next.js", "Node.js", "Full-stack development", "Linux kernel"],
+      makesOffer: [
+        { "@type": "Offer", itemOffered: { "@id": `${siteUrl}/mcp-server-development#service` } },
+        { "@type": "Offer", itemOffered: { "@id": `${siteUrl}/npm-package-development#service` } },
+      ],
       sameAs: [
         "https://github.com/bhardwajhimanshu2515",
         "https://www.linkedin.com/in/mern-full-stack-developer",
         "https://medium.com/@bhardwajhimanshu2515",
         "https://www.npmjs.com/package/tokencharts",
+        "https://www.npmjs.com/package/react-gauge-chart",
       ],
     },
     {

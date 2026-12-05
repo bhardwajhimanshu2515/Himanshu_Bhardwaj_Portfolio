@@ -7,6 +7,7 @@ import styles from "./robot-guide.module.css";
 
 const highlights = {
   overview: ["Work guide", "Explore my featured project, production experience, and technical expertise.", "See Postline", "#projects"],
+  "work-with-me": ["Work with me", "Need a custom MCP server or an npm package? See what I build and how I work.", "See the services", "#work-with-me"],
   projects: ["Postline", "See how my Claude connector drafts, schedules, and publishes LinkedIn posts.", "Explore the project", "#projects-title"],
   thesis: ["Engineering judgment", "See how product context and judgment shape the decisions behind Postline.", "Read what I believe", "#work-thesis"],
   lab: ["Inside the work", "Explore the systems and outcomes behind American Water, Claimocity, and Emplify.", "Explore the work", "#lab-title"],
