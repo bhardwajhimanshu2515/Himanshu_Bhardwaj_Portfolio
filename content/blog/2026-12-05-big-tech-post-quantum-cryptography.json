@@ -1,0 +1,113 @@
+{
+  "slug": "big-tech-post-quantum-cryptography",
+  "date": "2026-12-05",
+  "title": "8 tech giants say go post-quantum now: what developers should do",
+  "seoTitle": "Big Tech's Post-Quantum Cryptography Call: A Developer Guide",
+  "description": "Amazon, Apple, Google, Microsoft, OpenAI and others urge a fast move to NIST post-quantum cryptography. What it means for TLS, SSH, JWTs and signing keys.",
+  "tags": [
+    "Post-quantum cryptography",
+    "Security",
+    "TLS",
+    "OpenSSH",
+    "ML-KEM"
+  ],
+  "carousel": "2026-12-05-big-tech-post-quantum-statement.pdf",
+  "cover": {
+    "src": "/blog/big-tech-post-quantum-cryptography/cover.webp",
+    "og": "/blog/big-tech-post-quantum-cryptography/cover.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Title card: 8 tech giants, one message: go post-quantum now"
+  },
+  "intro": [
+    "On 2 December 2026, Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and Oracle put out a rare joint statement. It is only a couple of sentences long, but the message is clear: move to the **NIST post-quantum cryptography (PQC) standards**, and do it as soon as possible.",
+    "Statements from competitors this direct are unusual, so it's worth asking what it actually changes for the people who build and run software. Here is my practical read."
+  ],
+  "sections": [
+    {
+      "h": "What the companies actually said",
+      "ps": [
+        "The statement backs guidance from the U.S. government, published the same day by the Office of the National Cyber Director, the NSA and CISA, urging organisations to adopt the algorithms in NIST's post-quantum standards and to speed up the migration. It names no deadline beyond \"as soon as possible\" and no specific new commitments.",
+        "News coverage tied the timing to growing concern about what advanced AI can do in cryptanalysis. The agencies' own assessment is more measured: they do not describe an immediate, widespread threat to the encryption in use today. The point is to move before that changes, not to panic now."
+      ]
+    },
+    {
+      "h": "Why it matters even if quantum computers are years away",
+      "ps": [
+        "The risk people worry about is **harvest now, decrypt later**: traffic recorded today could be decrypted once a capable enough machine exists. Anything that needs to stay secret for years, such as health records, financial data, source code or credentials, is exposed to that today.",
+        "The other reason is time. Swapping cryptography across a real system is slow. Certificates, libraries, hardware, partners and old clients all have to move together, so the teams that start early are the ones that finish calmly."
+      ],
+      "image": {
+        "src": "/blog/big-tech-post-quantum-cryptography/fig-1.webp",
+        "width": 1200,
+        "height": 675,
+        "alt": "Diagram: what is at risk — TLS key exchange, JWTs signed with RS256 or ES256, SSH keys, and code and package signing",
+        "caption": "Anything that relies on RSA or elliptic-curve cryptography is in scope."
+      }
+    },
+    {
+      "h": "Where RSA and elliptic curves hide in a normal stack",
+      "ps": [
+        "For most web and backend teams, the classical public-key algorithms show up in four places:"
+      ],
+      "bullets": [
+        "**TLS** key exchange for every HTTPS request, including service-to-service calls.",
+        "**JWTs** and other tokens signed with `RS256` or `ES256`.",
+        "**SSH** keys for servers, deploy users and Git.",
+        "**Code and package signing** in CI/CD, plus anything signed with a private CA."
+      ]
+    },
+    {
+      "h": "What you can do this week",
+      "ps": [
+        "The good news is that the first steps already ship in mainstream tools. NIST published its first post-quantum standards in 2024, including **ML-KEM** (FIPS 203) for key exchange, and the major libraries now support it in hybrid modes that combine a classical and a post-quantum algorithm."
+      ],
+      "bullets": [
+        "**Inventory first.** List every place you use RSA or ECC: certificates, token signing, SSH, code signing, and third-party services you depend on.",
+        "**Turn on hybrid TLS.** OpenSSL 3.5 and later support the `X25519MLKEM768` hybrid key exchange. Check what your load balancers, CDN and language runtimes negotiate.",
+        "**Upgrade SSH.** OpenSSH 10 uses the hybrid `mlkem768x25519-sha256` key exchange by default, so upgrading old servers and clients gets you post-quantum key exchange without config changes.",
+        "**Build crypto agility.** Keep algorithm choices in configuration rather than hard-coded, so the next change is a deploy, not a rewrite."
+      ],
+      "image": {
+        "src": "/blog/big-tech-post-quantum-cryptography/fig-2.webp",
+        "width": 1200,
+        "height": 675,
+        "alt": "Four-step migration plan: inventory, hybrid TLS with OpenSSL 3.5, hybrid SSH with OpenSSH 10, crypto agility",
+        "caption": "Start with key exchange: it protects against harvest-now, decrypt-later today."
+      }
+    },
+    {
+      "h": "What can wait a little",
+      "ps": [
+        "Post-quantum **signatures** (ML-DSA and SLH-DSA) are larger and slower than what we use today, and support across browsers, certificate authorities and token libraries is still maturing. Key exchange is the urgent part because recorded traffic can be decrypted later; a signature only has to hold up while it is being checked. Plan for signatures, but don't block the key-exchange work on them."
+      ]
+    }
+  ],
+  "takeaway": "When competitors like these sign the same sentence, the direction is settled. You don't need a quantum computer to start: inventory your keys, turn on hybrid key exchange where your tools already support it, and make your crypto easy to swap. I wrote about AI finding weaknesses in RSA earlier, in [this carousel](/carousels/2026-11-08-ai-agents-rsa-1024.pdf).",
+  "sources": [
+    {
+      "name": "Anthropic: Joint statement on transition to post-quantum cryptography",
+      "url": "https://www.anthropic.com/news/joint-statement-post-quantum-cryptography"
+    },
+    {
+      "name": "OpenAI: Joint statement on post-quantum cryptography",
+      "url": "https://openai.com/index/joint-statement-post-quantum-cryptography/"
+    },
+    {
+      "name": "Al Jazeera: Tech giants urge shift to post-quantum encryption",
+      "url": "https://aljazeera.com/economy/2026/12/3/tech-giants-urge-shift-to-post-quantum-encryption-after-us-govt-warning"
+    },
+    {
+      "name": "NIST: FIPS 203, Module-Lattice-Based Key-Encapsulation Mechanism",
+      "url": "https://csrc.nist.gov/pubs/fips/203/final"
+    },
+    {
+      "name": "OpenSSH release notes",
+      "url": "https://www.openssh.com/releasenotes.html"
+    },
+    {
+      "name": "OpenSSL",
+      "url": "https://www.openssl.org/"
+    }
+  ]
+}

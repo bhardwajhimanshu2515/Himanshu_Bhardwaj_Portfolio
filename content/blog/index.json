@@ -1,0 +1,32 @@
+{
+  "total": 10,
+  "latest": [
+    {
+      "kind": "article",
+      "date": "2026-12-05",
+      "title": "8 tech giants say go post-quantum now: what developers should do",
+      "description": "Amazon, Apple, Google, Microsoft, OpenAI and others urge a fast move to NIST post-quantum cryptography. What it means for TLS, SSH, JWTs and signing keys.",
+      "href": "/blog/big-tech-post-quantum-cryptography",
+      "cover": "/blog/big-tech-post-quantum-cryptography/cover.webp",
+      "coverAlt": "Title card: 8 tech giants, one message: go post-quantum now"
+    },
+    {
+      "kind": "carousel",
+      "date": "2026-12-04",
+      "title": "One byte. 21 years. IPv6 slips past your firewall.",
+      "description": "",
+      "href": "/carousels/2026-12-04-linux-ipv6-firewall-bypass.pdf",
+      "cover": null,
+      "coverAlt": ""
+    },
+    {
+      "kind": "carousel",
+      "date": "2026-12-03",
+      "title": "One PHP app. Three more servers. 13 minutes.",
+      "description": "",
+      "href": "/carousels/2026-12-03-cyberstrikeai-linux-intrusion.pdf",
+      "cover": null,
+      "coverAlt": ""
+    }
+  ]
+}

@@ -11,6 +11,7 @@ export function SubpageShell({ children, jsonLd }) {
         <a href="/#work-with-me">Work with me</a>
         <a href="/#projects">Projects</a>
         <a href="/#open-source">Open source</a>
+        <a href="/blog">Blog</a>
         <a href="/#contact">Contact</a>
       </nav>
       <ThemeToggle />
@@ -24,6 +25,7 @@ export function SubpageShell({ children, jsonLd }) {
       <span className="subpage-footer-links">
         {services.map(s => <a key={s.slug} href={`/${s.slug}`}>{s.short}</a>)}
         {projects.map(p => <a key={p.slug} href={`/projects/${p.slug}`}>{p.name}</a>)}
+        <a href="/blog">Blog</a>
       </span>
       <a href="/">Back to portfolio ↑</a>
     </footer>
