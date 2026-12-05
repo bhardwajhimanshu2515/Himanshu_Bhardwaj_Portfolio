@@ -284,7 +284,7 @@ export default function Home() {
       <section id="overview" className={`wrap ${cinematicStyles.overview}`} data-motion-chapter="overview">
         <div className={cinematicStyles.opening}>
           <div className={cinematicStyles.openingCopy}>
-            <h1>Himanshu Bhardwaj</h1>
+            <h1>Himanshu Bhardwaj<span className="visually-hidden">, Senior Product Engineer</span></h1>
         <p className={cinematicStyles.role}>Senior Product Engineer at Smart Energy Water · Maintainer of <a href="#open-source">react-gauge-chart</a> · <a href="#open-source">Linux kernel contributor</a></p>
         <p className="intro">I connect thoughtful interfaces with dependable systems. 5+ years building full-stack products across utilities, healthcare, and HR technology.</p>
         <div className="actions">

@@ -1,0 +1,6 @@
+# Send the old Netlify address to the custom domain so Google sees one site.
+[[redirects]]
+  from = "https://himanshubhardwaj2515.netlify.app/*"
+  to = "https://himanshubhardwaj.com/:splat"
+  status = 301
+  force = true

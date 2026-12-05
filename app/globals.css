@@ -116,3 +116,15 @@ kbd{border:1px solid var(--line-strong);padding:3px 5px;border-radius:3px;font:8
 @media print{.workspace-path,.command-trigger,.command-dialog{display:none!important}.hero-copy{border:0;padding:0}.hero-copy:before,.hero-copy:after,.role:before{display:none}.role{border-left:0;padding-left:0}.expertise-row{background:white}.impact-strip strong,.impact-strip .metric-index{color:#222}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation:none!important;transition:none!important}}
 @media print{@page{margin:16mm}:root,html[data-theme="light"]{color-scheme:light;--paper:white;--ink:#111;--muted:#444;--accent:#222;--line:#bbb}body{background:white;color:black;font-size:10pt}.header,.system-explorer,.actions,.approach,.metric-note,footer,.skip,.contact-links,.text-link,.current-position{display:none!important}.wrap{width:100%;margin:0}.hero:before{display:none}.hero,.section,.contact{padding:15px 0}.hero-grid,.two-column,.contact{display:block}.hero-grid{padding:15px 0}.hello{font-size:24pt;color:black}h1{display:none}.intro{max-width:none}.impact-strip{padding:12px 0}.impact-strip strong{font-size:22pt}.section-aside{position:static}.section-aside h2{font-size:20pt;margin:8px 0}.section-aside h2 br{display:none}.section-aside p{display:none}.role{break-inside:avoid;padding:15px 0}.role h3{font-size:14pt}.role-description{font-size:10pt}.tags span{font-size:8pt;background:white;color:#444}.company,.product,.eyebrow,.role-meta,.education>span:last-child{color:#333}.current{color:#222;background:white;border-color:#aaa}.expertise-row{break-inside:avoid;padding:12px 0}.education{break-inside:avoid;background:white}.contact h2{font-size:20pt}.contact:after{content:"bhardwajhimanshu2515@gmail.com | +91 7014296319 | Noida, India";display:block;margin-top:12px;font-size:10pt}}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

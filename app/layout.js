@@ -6,7 +6,7 @@ import { PortfolioEntrance } from "./portfolio-entrance";
 
 const siteUrl = "https://himanshubhardwaj.com";
 const title = "Himanshu Bhardwaj — Senior Product Engineer";
-const description = "Senior Product Engineer with 5+ years building full-stack products across utilities, healthcare, and HR technology. Creator of Postline, a Claude connector for LinkedIn.";
+const description = "Senior Product Engineer building full-stack products for utilities, healthcare and HR tech. Creator of Postline, a Claude connector for LinkedIn.";
 const shareImage = {
   url: "/portfolio-share-v2.jpg",
   width: 1200,
@@ -35,6 +35,36 @@ export const metadata = {
   },
 };
 
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": `${siteUrl}/#person`,
+      name: "Himanshu Bhardwaj",
+      jobTitle: "Senior Product Engineer",
+      url: siteUrl,
+      image: `${siteUrl}/himanshu-portrait.jpg`,
+      description,
+      worksFor: { "@type": "Organization", name: "Smart Energy Water" },
+      knowsAbout: ["React", "Next.js", "Node.js", "Full-stack development", "Linux kernel"],
+      sameAs: [
+        "https://github.com/bhardwajhimanshu2515",
+        "https://www.linkedin.com/in/mern-full-stack-developer",
+        "https://medium.com/@bhardwajhimanshu2515",
+        "https://www.npmjs.com/package/tokencharts",
+      ],
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${siteUrl}/#website`,
+      url: siteUrl,
+      name: "Himanshu Bhardwaj",
+      publisher: { "@id": `${siteUrl}/#person` },
+    },
+  ],
+};
+
 export default function RootLayout({ children }) {
   return (
     <html lang="en" data-theme="dark" suppressHydrationWarning>
@@ -50,7 +80,12 @@ export default function RootLayout({ children }) {
           }}
         />
       </head>
-      <body><PortfolioEntrance>{children}</PortfolioEntrance></body>
+      <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+        />
+        <PortfolioEntrance>{children}</PortfolioEntrance></body>
     </html>
   );
 }
