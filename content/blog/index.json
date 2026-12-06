@@ -1,6 +1,16 @@
 {
-  "total": 10,
+  "total": 11,
   "latest": [
+    {
+      "kind": "article",
+      "date": "2026-12-06",
+      "title": "Chrome will stop trusting P-256 CAs: how to check your site",
+      "description": "Chrome will stop trusting ECDSA P-256 CA keys on 15 March 2027. How to check your TLS chain with openssl, who is affected and what to change before then.",
+      "href": "/blog/chrome-p256-ca-distrust",
+      "cover": "/blog/chrome-p256-ca-distrust/cover.webp",
+      "coverAlt": "Title card: Chrome will stop trusting P-256 CAs on 15 March 2027. Is your site on one?",
+      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7535199148929888257/"
+    },
     {
       "kind": "article",
       "date": "2026-12-05",
@@ -20,16 +30,6 @@
       "cover": null,
       "coverAlt": "",
       "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7534474373920071680/"
-    },
-    {
-      "kind": "carousel",
-      "date": "2026-12-03",
-      "title": "One PHP app. Three more servers. 13 minutes.",
-      "description": "",
-      "href": "/carousels/2026-12-03-cyberstrikeai-linux-intrusion.pdf",
-      "cover": null,
-      "coverAlt": "",
-      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7534111986394038272/"
     }
   ]
 }

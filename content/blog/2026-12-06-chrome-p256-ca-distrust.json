@@ -1,0 +1,112 @@
+{
+  "slug": "chrome-p256-ca-distrust",
+  "date": "2026-12-06",
+  "title": "Chrome will stop trusting P-256 CAs: how to check your site",
+  "seoTitle": "Chrome P-256 CA Distrust: How to Check Your TLS Certificates",
+  "description": "Chrome will stop trusting ECDSA P-256 CA keys on 15 March 2027. How to check your TLS chain with openssl, who is affected and what to change before then.",
+  "tags": [
+    "TLS certificates",
+    "Chrome",
+    "Web PKI",
+    "Post-quantum cryptography"
+  ],
+  "carousel": "2026-12-06-chrome-p256-ca-distrust.pdf",
+  "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7535199148929888257/",
+  "cover": {
+    "src": "/blog/chrome-p256-ca-distrust/cover.webp",
+    "og": "/blog/chrome-p256-ca-distrust/cover.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Title card: Chrome will stop trusting P-256 CAs on 15 March 2027. Is your site on one?",
+    "caption": "Chrome's deadline applies to the CA keys above your certificate, not to your own key."
+  },
+  "intro": [
+    "On 3 December 2026, the Chrome Security Team announced that from **15 March 2027** Chrome intends to stop trusting certificate authority (CA) keys that use **ECDSA P-256**. If any CA in your site's certificate chain has a P-256 key, Chrome users will get a full-page warning instead of your site.",
+    "That sounds niche until you look at the numbers. One analysis of Certificate Transparency logs found that more than a quarter of the TLS certificates issued last month were signed by a P-256 CA. So this is worth ten minutes of checking now, not a scramble in March. Here is what changed, who is affected and what I would do."
+  ],
+  "sections": [
+    {
+      "h": "What is Chrome changing on 15 March 2027?",
+      "ps": [
+        "Chrome's post says that from 15 March 2027 it intends to stop trusting CA keys using ECDSA P-256 (also called `secp256r1` or `prime256v1`). Sites whose certificates chain to such a CA will get a **full-page interstitial**, the kind of warning most visitors will not click through.",
+        "Google frames this as part of the post-quantum migration and says the urgency has increased. It does not say P-256 has been broken. The same post says Chrome has already contacted every CA using affected keys, recommends the hybrid `X25519MLKEM768` key exchange for servers, and plans to support Merkle Tree Certificates very early next year as its post-quantum route for certificates."
+      ]
+    },
+    {
+      "h": "Is my certificate affected? CA keys vs your own key",
+      "ps": [
+        "The rule is about **CA keys** in the chain, which means intermediates as well as roots. Your own server's key (the leaf) does not trigger the warning by itself. A site with a P-256 leaf key under a P-384 or RSA intermediate keeps working; a site with an RSA leaf under a P-256 intermediate does not.",
+        "That is why so many sites are in scope without having chosen anything. According to ctlogs.dev, which counted 629.3 million new certificates in November 2026, **27.5%** were signed by one of 64 issuing CAs with a P-256 key. About three quarters of those came from a single Google Trust Services intermediate, WE1. The same table lists ECC intermediates used by Cloudflare, Amazon, ZeroSSL, Sectigo, DigiCert brands and others."
+      ],
+      "bullets": [
+        "**Affected:** any chain where an intermediate or root CA has an ECDSA P-256 key.",
+        "**Not affected:** CAs with P-384, RSA 2048 or larger RSA keys. Let's Encrypt says its ECDSA roots and intermediates already use 384-bit keys.",
+        "**Not the trigger:** a P-256 key on your own leaf certificate, although Chrome and Let's Encrypt both suggest moving away from it."
+      ],
+      "image": {
+        "src": "/blog/chrome-p256-ca-distrust/fig-1.webp",
+        "width": 1200,
+        "height": 675,
+        "alt": "Diagram of what Chrome checks: any P-256 CA key in the chain is blocked; P-384 and RSA CAs keep working; a P-256 leaf key alone does not trigger the warning",
+        "caption": "Chrome looks at every CA key in the chain. Your leaf key is not the trigger."
+      }
+    },
+    {
+      "h": "How to check your TLS certificate chain with openssl",
+      "ps": [
+        "You can see the key type of every certificate your server sends with one `openssl` command. This one is from Keytos's guide; replace the host name with yours:"
+      ],
+      "code": "openssl s_client -connect www.example.com:443 -servername www.example.com </dev/null 2>/dev/null | grep -E \"s:|i:|a:PKEY\"",
+      "bullets": [
+        "Ignore certificate `0`; that is your own leaf. Read the `a:PKEY` line for certificates `1` and up.",
+        "`EC, (prime256v1)` on a CA certificate means P-256: this chain will be blocked from 15 March 2027.",
+        "`EC, (secp384r1)`, `RSA, 3072 (bit)` or `RSA, 4096 (bit)` are fine. `RSA, 2048 (bit)` is not affected by this change.",
+        "Check every host name and every edge: CDNs, load balancers and API gateways can serve different chains for the same domain."
+      ]
+    },
+    {
+      "h": "How to fix it before the deadline",
+      "ps": [
+        "Chrome's advice is simple: if any CA in your chain has a P-256 key, work with your CA or hosting provider to get a replacement certificate before 15 March 2027, ideally from a CA that is CNSA 1.0 compliant. In practice that means a chain of P-384 or RSA 3072+ CAs. Some providers are already moving: ctlogs.dev reports that Google Trust Services said it will temporarily stop ECDSA issuance until it has P-384 or larger ECDSA intermediates."
+      ],
+      "bullets": [
+        "**Managed certificates (CDN, cloud load balancer):** ask your provider which intermediate it will use for your domain and when it switches.",
+        "**ACME / Let's Encrypt:** Let's Encrypt recommends ACME clients default to 384-bit ECDSA or 3072-bit RSA keys. With Certbot, `--key-type ecdsa --elliptic-curve secp384r1` requests a P-384 key.",
+        "**Pinned intermediates:** if a mobile app, IoT device or internal client pins a specific intermediate or its key, plan that release now, because the chain under it may change.",
+        "**Key exchange:** while you are in the config, enable hybrid `X25519MLKEM768` where your server and CDN support it."
+      ],
+      "image": {
+        "src": "/blog/chrome-p256-ca-distrust/fig-2.webp",
+        "width": 1200,
+        "height": 675,
+        "alt": "Four-step fix: check the chain with openssl, ask your CA or CDN about its intermediate, move to a P-384 or RSA 3072+ chain, update pinned clients",
+        "caption": "Check the chain, talk to your provider, switch, then update anything that pins."
+      }
+    },
+    {
+      "h": "What to watch next",
+      "ps": [
+        "Three things. First, your CA's and CDN's announcements: most sites will be fixed by a provider change rather than by their own work, so know when yours happens. Second, other browsers: Mozilla has said it is evaluating interim moves away from P-256 but has not set a distrust date, and Edge and Safari have not announced matching changes. Third, Merkle Tree Certificates: Chrome plans support early next year and Let's Encrypt is aiming for general availability in early February 2027."
+      ]
+    }
+  ],
+  "takeaway": "Most teams never chose a P-256 CA; it came with their CDN or certificate default. That is exactly why this is easy to miss and easy to fix: run one `openssl` command against each domain this week, ask your provider about its intermediates, and move your own keys to P-384 or RSA 3072 while you are there. If you missed the wider context, I covered the industry-wide [post-quantum push](/blog/big-tech-post-quantum-cryptography) yesterday.",
+  "sources": [
+    {
+      "name": "Chrome Security Team: Keeping HTTPS Connections Safe in Chrome",
+      "url": "https://blog.google/security/keeping-https-connections-safe-in-chrome/"
+    },
+    {
+      "name": "Let's Encrypt: Cryptographic Algorithm Plans and Recommendations",
+      "url": "https://letsencrypt.org/2026/12/03/crypto-algorithms"
+    },
+    {
+      "name": "ctlogs.dev: Chrome will stop trusting P-256 CAs: 64 CAs signed 27.5% of November's certificates",
+      "url": "https://ctlogs.dev/blog/post-quantum-tls-certificates"
+    },
+    {
+      "name": "Keytos: Google Chrome Distrusts P-256 CA Keys",
+      "url": "https://www.keytos.io/blog/pki/chrome-p256-distrust-post-quantum/"
+    }
+  ]
+}
