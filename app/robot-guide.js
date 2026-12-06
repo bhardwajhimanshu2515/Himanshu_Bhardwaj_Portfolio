@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { isLowPower, whenIdle } from "./motion-budget";
 import { createFallbackBeam } from "./robot-beam-fallback";
 import { FLIGHT_TIME, flightPose, headlineDock } from "./robot-flight";
 import styles from "./robot-guide.module.css";
@@ -200,7 +201,8 @@ export function RobotGuide() {
     },3900);
 
     update();
-    import("./robot-model").then(({ createRobotScene }) => {
+    // Phones and slow devices use the lightweight 2D robot; others load the 3D one once the page is idle.
+    const stopWaiting = isLowPower() ? (useFallback(), () => {}) : whenIdle(() => import("./robot-model").then(({ createRobotScene }) => {
       if (disposed) return;
       view = createRobotScene(host, overlay);
       view.resize();
@@ -211,7 +213,7 @@ export function RobotGuide() {
       view.canvas.addEventListener("webglcontextlost",loseContext);
       host.dataset.robotRendered = "true";
       schedule();
-    }).catch(useFallback);
+    }).catch(useFallback));
 
     return () => {
       disposed = true;
@@ -221,6 +223,7 @@ export function RobotGuide() {
       entrance.disconnect();
       window.removeEventListener("scroll",update);
       window.removeEventListener("resize",resize);
+      stopWaiting();
       document.removeEventListener("visibilitychange",schedule);
       motion.removeEventListener("change",update);
       release();

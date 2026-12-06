@@ -6,7 +6,7 @@ export function SubpageShell({ children, jsonLd }) {
   return <>
     <a className="skip" href="#main-content">Skip to content</a>
     <header className="header">
-      <a className="brand" href="/" aria-label="Himanshu Bhardwaj home"><span className="brand-icon">h/</span> himanshu<span className="brand-extension">.dev</span></a>
+      <a className="brand" href="/" aria-label="h/ himanshu.dev, Himanshu Bhardwaj home"><span className="brand-icon">h/</span> himanshu<span className="brand-extension">.dev</span></a>
       <nav className="subpage-nav" aria-label="Main navigation">
         <a href="/#work-with-me">Work with me</a>
         <a href="/#projects">Projects</a>

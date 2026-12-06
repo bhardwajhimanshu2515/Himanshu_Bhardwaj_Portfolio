@@ -275,7 +275,7 @@ export default function Home() {
   return <>
     <a className="skip" href="#main-content">Skip to content</a>
     <header className="header">
-      <a className="brand" href="#overview" aria-label="Himanshu Bhardwaj home"><span className="brand-icon">h/</span> himanshu<span className="brand-extension">.dev</span></a>
+      <a className="brand" href="#overview" aria-label="h/ himanshu.dev, Himanshu Bhardwaj home"><span className="brand-icon">h/</span> himanshu<span className="brand-extension">.dev</span></a>
       <nav id="navigation" className={menu ? "open" : ""} aria-label="Main navigation">{[["Overview","overview"],["Work with me","work-with-me"],["Projects","projects"],["Open source","open-source"],["Experience","experience"],["Expertise","expertise"],["Blogs","blogs"],["Contact","contact"]].map(([name,id]) => <a key={id} href={`#${id}`} aria-current={currentSection === id ? "location" : undefined} onClick={() => setMenu(false)}>{name}</a>)}</nav>
       <CommandPalette />
       <ThemeToggle />

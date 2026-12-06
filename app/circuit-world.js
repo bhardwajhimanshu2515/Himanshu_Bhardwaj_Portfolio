@@ -1,7 +1,9 @@
 import * as THREE from "three";
+import { FRAME_MS, isLowPower } from "./motion-budget";
 
 export function createCircuitWorld(host) {
-  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+  const still = isLowPower(); // phones and slow devices get one static frame
+  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: !still, powerPreference: "low-power" });
   renderer.setClearColor(0, 0);
   host.append(renderer.domElement);
   const scene = new THREE.Scene();
@@ -76,13 +78,16 @@ export function createCircuitWorld(host) {
   const dust = new THREE.Points(new THREE.BufferGeometry().setAttribute("position",new THREE.BufferAttribute(stars,3)),
     new THREE.PointsMaterial({color:0xffa02d,size:.025,transparent:true,opacity:.45}));
   scene.add(dust);
-  let frame=0, previous=0, time=0, pointerX=0, pointerY=0;
+  let frame=0, previous=0, time=0, pointerX=0, pointerY=0, lastDraw=0;
+  const animate = () => !motion.matches && !still;
   function draw(now) {
     frame=0;
     if(document.hidden) return;
+    if(animate() && lastDraw && now-lastDraw < FRAME_MS) { frame=requestAnimationFrame(draw); return; }
+    lastDraw=now;
     const delta=previous?Math.min((now-previous)/1000,.05):0;
     previous=now;
-    if(!motion.matches) time+=delta;
+    if(animate()) time+=delta;
     layers.forEach((layer,i) => {
       layer.position.x=Math.sin(time*.09+i)*.22+pointerX*(i+1)*.13;
       layer.position.y=Math.cos(time*.08+i)*.2+Math.sin(scrollY*.00035+i)*.6;
@@ -94,23 +99,25 @@ export function createCircuitWorld(host) {
     camera.position.y=pointerY*.15;
     dust.rotation.z=time*.005;
     renderer.render(scene,camera);
-    if(!motion.matches) frame=requestAnimationFrame(draw);
+    if(animate()) frame=requestAnimationFrame(draw);
   }
   function schedule() { if(!frame) frame=requestAnimationFrame(draw); }
   function resize() {
     camera.aspect=host.clientWidth/Math.max(1,host.clientHeight);
     camera.updateProjectionMatrix();
-    renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
+    renderer.setPixelRatio(Math.min(devicePixelRatio||1,still?1:1.5));
     renderer.setSize(host.clientWidth,host.clientHeight,false);
     schedule();
   }
   function pointer(event) {
     pointerX=event.clientX/innerWidth-.5; pointerY=event.clientY/innerHeight-.5;
   }
+  function onScroll() { if(!animate()) schedule(); } // static frames still follow the scroll
   function visibility() { previous=0; schedule(); }
   const observer=new ResizeObserver(resize);
   observer.observe(host);
   window.addEventListener("pointermove",pointer,{passive:true});
+  window.addEventListener("scroll",onScroll,{passive:true});
   document.addEventListener("visibilitychange",visibility);
   motion.addEventListener("change",schedule);
   resize();
@@ -118,6 +125,7 @@ export function createCircuitWorld(host) {
     cancelAnimationFrame(frame);
     observer.disconnect();
     window.removeEventListener("pointermove",pointer);
+    window.removeEventListener("scroll",onScroll);
     document.removeEventListener("visibilitychange",visibility);
     motion.removeEventListener("change",schedule);
     const used=new Set(materials);
