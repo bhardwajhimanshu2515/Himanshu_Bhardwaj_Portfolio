@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { FRAME_MS, isLowPower, whenIdle } from "./motion-budget";
 import { journeyPose, measureJourney, openingShot } from "./portfolio-journey";
 import styles from "./cinematic.module.css";
 
@@ -70,21 +69,12 @@ export function PortfolioScene({ mainRef, signal, activeLayer }) {
     let needsMeasurement = true;
     let needsPose = true;
 
-    let onScreen = true;
-    const still = isLowPower(); // phones: play the opening, then redraw only on scroll
-    let lastDraw = 0;
-    let started = false;
-
     function schedule() {
       if (!frame && !document.hidden && !disposed) frame = requestAnimationFrame(render);
     }
 
     function render(now) {
       frame = 0;
-      // Hero 3D: 30 fps cap, and no drawing while its frame is scrolled out of view.
-      if (view && !onScreen) { previous = 0; return; }
-      if (view && lastDraw && now - lastDraw < FRAME_MS) { schedule(); return; }
-      lastDraw = now;
       const delta = previous ? Math.min((now - previous) / 1000, 0.05) : 0;
       previous = now;
       time += delta;
@@ -143,7 +133,7 @@ export function PortfolioScene({ mainRef, signal, activeLayer }) {
           y: 1 - 2 * (frameBounds.y - scroll) / viewportHeight,
           size: Math.min(frameBounds.width, frameBounds.height) / viewportHeight,
         });
-        if (!still || openingTime < 1.9) schedule();
+        schedule();
       } else if (!entranceOpen && openingTime < 1.9 && !motion.matches) {
         schedule();
       } else {
@@ -181,7 +171,7 @@ export function PortfolioScene({ mainRef, signal, activeLayer }) {
     }
 
     async function initialize() {
-      if (view || loading || failed || motion.matches || !started || still) return; // phones keep the static sphere image
+      if (view || loading || failed || motion.matches) return;
       loading = true;
       try {
         const { createPortfolioScene } = await import("./cinematic-scenes");
@@ -205,8 +195,7 @@ export function PortfolioScene({ mainRef, signal, activeLayer }) {
         pulseAnimation?.cancel();
         heartbeatAnimation?.cancel();
         heartbeatAnimation = undefined;
-      } else if (!heartbeatAnimation && !still) {
-        // an infinite custom-property animation restyles the whole page every frame; skip it on phones
+      } else if (!heartbeatAnimation) {
         heartbeatAnimation = main.animate(
           heartbeat.map(({ offset, strength }) => ({ offset, "--reactor-beat": String(strength) })),
           { duration: 1380, iterations: Infinity },
@@ -243,18 +232,9 @@ export function PortfolioScene({ mainRef, signal, activeLayer }) {
     document.addEventListener("visibilitychange", onVisibility);
     motion.addEventListener("change", onMediaChange);
 
-    const visibleFrame = new IntersectionObserver(([entry]) => {
-      onScreen = entry.isIntersecting;
-      if (onScreen) { previous = 0; schedule(); }
-    }, { rootMargin: "200px 0px" });
-    visibleFrame.observe(openingFrame);
-    const stopWaiting = whenIdle(() => { started = true; void initialize(); });
-
     onMediaChange();
 
     return () => {
-      visibleFrame.disconnect();
-      stopWaiting();
       disposed = true;
       cancelAnimationFrame(frame);
       dimensions.disconnect();
@@ -281,7 +261,7 @@ export function PortfolioScene({ mainRef, signal, activeLayer }) {
 
   return <div ref={hostRef} className={styles.world} data-portfolio-scene aria-hidden="true">
     <div ref={fallbackRef} className={styles.fallback}>
-      <img src="/circuit-sphere-hd.webp" srcSet="/circuit-sphere-560.webp 560w, /circuit-sphere-hd.webp 1120w" sizes="(max-width: 760px) 90vw, 50vw" alt="" width="1120" height="1400" fetchPriority="high" decoding="async" />
+      <img src="/circuit-sphere-hd.webp" alt="" width="1120" height="1400" />
       <div className={styles.heartbeat} />
       <svg className={styles.electricity} viewBox="0 0 1120 1400" aria-hidden="true">
         {circuitRoutes.map((route, index) => <g key={route} style={{ "--route-index": index }}>
