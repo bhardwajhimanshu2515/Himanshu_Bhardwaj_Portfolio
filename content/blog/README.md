@@ -27,3 +27,7 @@ Text fields support `**bold**`, `` `code` `` and `[links](https://… or /path)`
 
 Write a spec and run `python3 scripts/blog_image.py spec.json` (kinds: `cover`, `list`, `flow`; see the script header).
 One cover plus 1–2 figures per article. Original text and shapes only: no logos, no photos of people, no copyrighted images.
+
+## Opening hook (required)
+
+The first 1–2 sentences must make the reader curious enough to keep reading: a sharp question aimed at them ("Have you ever…?", "What if…?") or a "you" moment they recognise from their own life or work, tied to the article's real point. Keep it honest: no clickbait, no fear-mongering, nothing the article doesn't pay off. The main keyword still appears in the first paragraph.
