@@ -4,3 +4,7 @@
   to = "https://himanshubhardwaj.com/:splat"
   status = 301
   force = true
+
+# Ping IndexNow with new/changed pages after every production deploy.
+[[plugins]]
+  package = "/netlify/plugins/indexnow"
