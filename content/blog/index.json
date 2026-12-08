@@ -1,6 +1,26 @@
 {
-  "total": 11,
+  "total": 13,
   "latest": [
+    {
+      "kind": "article",
+      "date": "2026-12-08",
+      "title": "TeamCity CVE-2026-136858: how a fake build agent gets your secrets",
+      "description": "TeamCity CVE-2026-136858 lets an attacker with no account pose as a build agent and take its secrets. What to patch, what to check in logs, what to rotate.",
+      "href": "/blog/teamcity-build-agent-hijack",
+      "cover": "/blog/teamcity-build-agent-hijack/cover.webp",
+      "coverAlt": "Title card: your CI server might let a fake build agent in. TeamCity CVE-2026-136858, CVSS 9.1, patch now.",
+      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7535923898534780928/"
+    },
+    {
+      "kind": "carousel",
+      "date": "2026-12-07",
+      "title": "An email that runs code in your inbox",
+      "description": "",
+      "href": "/carousels/2026-12-07-exchange-owa-zero-day.pdf",
+      "cover": null,
+      "coverAlt": "",
+      "linkedin": null
+    },
     {
       "kind": "article",
       "date": "2026-12-06",
@@ -10,26 +30,6 @@
       "cover": "/blog/chrome-p256-ca-distrust/cover.webp",
       "coverAlt": "Title card: Chrome will stop trusting P-256 CAs on 15 March 2027. Is your site on one?",
       "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7535199148929888257/"
-    },
-    {
-      "kind": "article",
-      "date": "2026-12-05",
-      "title": "8 tech giants say go post-quantum now: what developers should do",
-      "description": "Amazon, Apple, Google, Microsoft, OpenAI and others urge a fast move to NIST post-quantum cryptography. What it means for TLS, SSH, JWTs and signing keys.",
-      "href": "/blog/big-tech-post-quantum-cryptography",
-      "cover": "/blog/big-tech-post-quantum-cryptography/cover.webp",
-      "coverAlt": "Title card: 8 tech giants, one message: go post-quantum now",
-      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7534836774729265152/"
-    },
-    {
-      "kind": "carousel",
-      "date": "2026-12-04",
-      "title": "One byte. 21 years. IPv6 slips past your firewall.",
-      "description": "",
-      "href": "/carousels/2026-12-04-linux-ipv6-firewall-bypass.pdf",
-      "cover": null,
-      "coverAlt": "",
-      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7534474373920071680/"
     }
   ]
 }

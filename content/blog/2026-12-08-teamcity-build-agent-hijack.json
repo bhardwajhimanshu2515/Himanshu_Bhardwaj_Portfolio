@@ -1,0 +1,114 @@
+{
+  "slug": "teamcity-build-agent-hijack",
+  "date": "2026-12-08",
+  "title": "TeamCity CVE-2026-136858: how a fake build agent gets your secrets",
+  "seoTitle": "TeamCity CVE-2026-136858: Fake Build Agents Steal Secrets",
+  "description": "TeamCity CVE-2026-136858 lets an attacker with no account pose as a build agent and take its secrets. What to patch, what to check in logs, what to rotate.",
+  "tags": [
+    "TeamCity",
+    "CI/CD security",
+    "Supply-chain security",
+    "Vulnerability management"
+  ],
+  "carousel": "2026-12-08-teamcity-agent-hijack.pdf",
+  "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7535923898534780928/",
+  "cover": {
+    "src": "/blog/teamcity-build-agent-hijack/cover.webp",
+    "og": "/blog/teamcity-build-agent-hijack/cover.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Title card: your CI server might let a fake build agent in. TeamCity CVE-2026-136858, CVSS 9.1, patch now.",
+    "caption": "CVE-2026-136858 lets an outsider take the place of a build agent your TeamCity server already trusts."
+  },
+  "intro": [
+    "When did you last check which machine is actually picking up your builds? Most of us approve a build agent once, give it deploy keys, signing certificates and registry tokens, and never think about it again. **TeamCity CVE-2026-136858** turns that trust against you: an attacker with no TeamCity account can pretend to be one of those approved agents.",
+    "JetBrains disclosed the flaw on 2 December 2026 and rated it CVSS 9.1. About a day later, watchTowr reported exploitation attempts against its honeypots. If you run TeamCity On-Premises, this is a patch-today issue, and possibly a rotate-your-secrets issue too. Here is what I would check, in order."
+  ],
+  "sections": [
+    {
+      "h": "What is TeamCity CVE-2026-136858?",
+      "ps": [
+        "It is an authentication bypass in how TeamCity On-Premises handles build agents. According to JetBrains' advisory, as reported by Help Net Security and The Hacker News, an unauthenticated attacker who can reach the server over HTTP(S) can **impersonate an existing, authorized build agent**. JetBrains has not published the root cause.",
+        "Once the server believes the attacker is that agent, it sends them the work meant for it. That means they can intercept builds, read the secrets passed to the agent, and send back falsified build results or tampered artifacts. SecurityWeek and BleepingComputer both note the knock-on risk: a modified artifact can run attacker code in later builds that consume it.",
+        "The flaw was reported privately by researcher Jiawei Guo on 24 November 2026. Every On-Premises version before the fixed releases is affected. JetBrains says it has already fixed **TeamCity Cloud**, and Cloud customers do not need to do anything."
+      ],
+      "image": {
+        "src": "/blog/teamcity-build-agent-hijack/fig-1.webp",
+        "width": 1200,
+        "height": 675,
+        "alt": "Flow diagram: attacker reaches the TeamCity server, guesses an agent ID starting at 1, the server treats them as the trusted agent, and they receive builds, secrets and the ability to return tampered artifacts",
+        "caption": "No account, no password: the attacker only needs to reach the server and guess a valid agent ID."
+      }
+    },
+    {
+      "h": "Is the TeamCity vulnerability being exploited?",
+      "ps": [
+        "Yes, attempts are. JetBrains said it was not aware of active exploitation when it published the advisory on 2 December. One day later, watchTowr said it was already seeing attempted in-the-wild exploitation. Jake Knott, watchTowr's head of threat intelligence, told SecurityWeek the bug was reproduced and used against its honeypot network around a day after disclosure.",
+        "The only real obstacle for an attacker is knowing a valid agent ID, and that is not much of an obstacle. watchTowr points out that agent IDs typically start at 1 and go upwards, and The Hacker News quotes Knott saying a takeover can happen in as little as two HTTP requests. Small TeamCity installs with a handful of agents are the easiest to guess."
+      ]
+    },
+    {
+      "h": "Which TeamCity versions fix CVE-2026-136858?",
+      "ps": [
+        "The fixed versions are **2026.1.7**, **2026.2.3** and **2026.3**. If you cannot upgrade straight away, JetBrains offers a security patch plugin for TeamCity 2021.2 and later that does not need a server restart. BleepingComputer reports that servers on 2026.2.2 or later with automatic security patch installation turned on can receive the patch without anyone stepping in."
+      ],
+      "bullets": [
+        "**Upgrade** to 2026.1.7, 2026.2.3 or 2026.3. Do internet-reachable servers first, then any server whose builds handle credentials.",
+        "**Or install the security patch plugin** if an upgrade needs a change window you do not have this week.",
+        "**Restrict `/app/agents`** and its subpaths at your reverse proxy so only your real agents' source IPs can reach them. The Hacker News reminds you to include cloud agents and NAT gateway addresses, or you will lock out your own fleet.",
+        "**Check `teamcity-server.log`** for lines containing `of the existing agent, but different authorization token`. An empty token there is expected; a non-empty token may be a takeover attempt."
+      ]
+    },
+    {
+      "h": "What to do if a build agent was hijacked",
+      "ps": [
+        "If the log check turns something up, BleepingComputer's guidance from the advisory is sensible: look at that agent's connection history, source IP and the builds it ran around the timestamp. Then treat it like any pipeline compromise."
+      ],
+      "bullets": [
+        "**Preserve evidence first:** copy server logs and build results before you clean anything up.",
+        "**Patch**, then **rotate every credential** passed to the affected builds: deploy keys, cloud tokens, registry and package publish tokens, signing keys.",
+        "**Treat artifacts as untrusted** until you have verified them, especially anything other builds pull in or that shipped to users.",
+        "**Rebuild from clean agents** anything released during the window you cannot account for."
+      ],
+      "image": {
+        "src": "/blog/teamcity-build-agent-hijack/fig-2.webp",
+        "width": 1200,
+        "height": 675,
+        "alt": "Four response steps: patch or install the security plugin, restrict /app/agents to known IPs, check teamcity-server.log for non-empty tokens, rotate secrets and verify artifacts if anything looks wrong",
+        "caption": "Patch first, then narrow who can talk to /app/agents, then go looking in the logs."
+      }
+    },
+    {
+      "h": "Why CI server security matters for every developer",
+      "ps": [
+        "A CI server is the one machine that holds the keys to everything you ship. When I maintain [npm packages](/npm-package-development), the publish token lives in CI, not on my laptop, precisely so that releases are repeatable. That also means anyone who can pose as a build agent gets the same power I gave the pipeline.",
+        "This is also not TeamCity's first rough patch this year. Help Net Security and BleepingComputer point back to CVE-2026-63077, an earlier TeamCity flaw that CISA warned in September was being used by ransomware actors. Two serious bugs in one product in a few months is a good reason to keep your CI server off the open internet wherever possible."
+      ]
+    },
+    {
+      "h": "What to watch next",
+      "ps": [
+        "Watch for a fuller technical write-up, which usually follows once patches have spread and tends to lead to more automated scanning. Watch whether CISA adds CVE-2026-136858 to its Known Exploited Vulnerabilities catalog; none of the reports I read say it has yet. And watch your own logs over the next few weeks, because servers patched late may already have been probed."
+      ]
+    }
+  ],
+  "takeaway": "We spend a lot of effort protecting source code and production, and then hand the build agent every secret in between. CVE-2026-136858 is a reminder that the agent's identity is part of your supply chain. Patch TeamCity today, put `/app/agents` behind an IP allowlist, read your server log for unfamiliar tokens, and if you find one, rotate first and investigate second.",
+  "sources": [
+    {
+      "name": "Help Net Security: Critical TeamCity flaw lets unauthenticated attackers pose as build agents, grab secrets",
+      "url": "https://www.helpnetsecurity.com/2026/12/03/teamcity-vulnerability-cve-2026-136858-fixed/"
+    },
+    {
+      "name": "BleepingComputer: Critical JetBrains TeamCity flaw exploited to hijack build agents",
+      "url": "https://www.bleepingcomputer.com/news/security/critical-jetbrains-teamcity-flaw-exploited-to-hijack-build-agents/"
+    },
+    {
+      "name": "SecurityWeek: JetBrains TeamCity Vulnerability Exploited One Day After Disclosure",
+      "url": "https://www.securityweek.com/jetbrains-teamcity-vulnerability-exploited-one-day-after-disclosure/"
+    },
+    {
+      "name": "The Hacker News: Critical JetBrains TeamCity Flaw Lets Attackers Hijack Build Agents Without Authentication",
+      "url": "https://thehackernews.com/2026/12/critical-jetbrains-teamcity-flaw-lets.html"
+    }
+  ]
+}
