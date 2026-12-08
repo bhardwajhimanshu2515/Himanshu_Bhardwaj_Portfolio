@@ -152,5 +152,18 @@
       "https://securityonline.info/exchange-server-zero-day-cve-2026-145693/",
       "https://www.cyberkendra.com/2026/12/cve-2026-145693-exchange-owa-zero-day.html"
     ]
+  },
+  {
+    "date": "2026-12-08",
+    "slug": "teamcity-agent-hijack",
+    "title": "Your CI server might let a fake build agent in",
+    "file": "2026-12-08-teamcity-agent-hijack.pdf",
+    "topic_summary": "JetBrains TeamCity On-Premises CVE-2026-136858 (CVSS 9.1, disclosed 2 Dec 2026): unauthenticated attackers can impersonate an existing build agent (IDs usually start at 1) to read build secrets, falsify results and publish tampered artifacts; watchTowr saw exploitation attempts on 3 Dec. Fixed in 2026.1.7, 2026.2.3, 2026.3 or via the security patch plugin; TeamCity Cloud already fixed.",
+    "sources": [
+      "https://blog.jetbrains.com/teamcity/2026/12/cve-2026-136858/",
+      "https://watchtowr.com/intelligence/jetbrains-teamcity-authentication-bypass-cve-2026-136858/",
+      "https://www.bleepingcomputer.com/news/security/critical-jetbrains-teamcity-flaw-exploited-to-hijack-build-agents/",
+      "https://www.helpnetsecurity.com/2026/12/03/teamcity-vulnerability-cve-2026-136858-fixed/"
+    ]
   }
 ]
