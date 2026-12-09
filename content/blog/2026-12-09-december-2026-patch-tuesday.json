@@ -1,0 +1,119 @@
+{
+  "slug": "december-2026-patch-tuesday",
+  "date": "2026-12-09",
+  "title": "December 2026 Patch Tuesday: 1,329 CVEs and what to patch first",
+  "seoTitle": "December 2026 Patch Tuesday: 1,329 CVEs, What to Patch First",
+  "description": "1,329 Microsoft CVEs in one release, plus an Exchange zero-day with no patch. Here is the order I would patch in, and which servers to check today.",
+  "tags": [
+    "Patch Tuesday",
+    "Microsoft security",
+    "Exchange Server",
+    "Vulnerability management"
+  ],
+  "carousel": "2026-12-09-microsoft-1329-cve-patch-tuesday.pdf",
+  "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7536286311180316672/",
+  "cover": {
+    "src": "/blog/december-2026-patch-tuesday/cover.webp",
+    "og": "/blog/december-2026-patch-tuesday/cover.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Title card: December 2026 Patch Tuesday, 1,329 CVEs in one release, more than Microsoft patched in all of 2020",
+    "caption": "One monthly release, more Microsoft CVEs than the whole of 2020."
+  },
+  "intro": [
+    "What do you do when the patch list is longer than your team has hours in the month? That is the real question behind the **December 2026 Patch Tuesday**. On 8 December Microsoft shipped fixes for 1,329 CVEs, by the counts of both the Zero Day Initiative (ZDI) and SecurityWeek. ZDI notes the previous full-year record was 1,250 CVEs, set in 2020. One release just beat a whole year.",
+    "Nobody reads 1,329 advisories. You triage them. Below is how the release breaks down, which handful of bugs matter most, and the order I would work through them, starting with an Exchange zero-day that this release does not fix."
+  ],
+  "sections": [
+    {
+      "h": "How many CVEs are in the December 2026 Patch Tuesday?",
+      "ps": [
+        "SecurityWeek counts 1,329 CVEs specific to Microsoft products: 811 in Windows, 220 in Office, more than 100 in SQL Server and 78 in developer tools. Ivanti's count is a little lower at 1,326, with 105 rated Critical and 1,221 Important. Elevation of privilege (563) and remote code execution (394) make up most of it.",
+        "It is not even 2026's biggest month. Ivanti puts October at 1,407 CVEs and says the monthly releases started the year at roughly 100. ZDI counts **just over 6,600 Microsoft CVEs patched this year**, and says plainly that \"bug discovery has skyrocketed\". None of the sources I read gives a confirmed cause, so I will not guess at one. What matters for us is the effect: patch volume is no longer something you can review line by line."
+      ]
+    },
+    {
+      "h": "Which December 2026 vulnerabilities are wormable?",
+      "ps": [
+        "ZDI counts **17 bugs that meet its wormability criteria**: reachable over the network, low complexity, no authentication and no user interaction, with code execution as the result. Four of them are rated \"Exploitation More Likely\" by Microsoft, and all four are CVSS 9.8:"
+      ],
+      "bullets": [
+        "**CVE-2026-135353, Windows OLE:** an out-of-bounds write giving unauthenticated remote code execution. ZDI's verdict: \"That adds up to wormable.\"",
+        "**CVE-2026-142748, .NET Framework:** unauthenticated code injection. ZDI says Exchange Server and SharePoint Server are also exposed through the ASP.NET compilation pipeline, and installing the .NET Framework update on the underlying Windows Server covers all three.",
+        "**CVE-2026-130196, SharePoint:** unauthenticated RCE through deserialization of untrusted data.",
+        "**CVE-2026-136562, SharePoint:** unauthenticated RCE through a heap-based buffer overflow, with the same impact."
+      ],
+      "image": {
+        "src": "/blog/december-2026-patch-tuesday/fig-1.webp",
+        "width": 1200,
+        "height": 675,
+        "alt": "List of the four wormable, exploitation-more-likely bugs: Windows OLE CVE-2026-135353, .NET Framework CVE-2026-142748, and SharePoint CVE-2026-130196 and CVE-2026-136562, all CVSS 9.8 with no login needed",
+        "caption": "Four of ZDI's 17 wormable bugs are also the ones Microsoft expects to be exploited."
+      }
+    },
+    {
+      "h": "Is the Exchange zero-day CVE-2026-145693 patched?",
+      "ps": [
+        "No. This is the most urgent item, and it is not in the release. CVE-2026-145693 is a stored cross-site scripting flaw in Outlook on the Web, rated CVSS 9.3 and exploited in the wild. ZDI describes the attack: an unauthenticated attacker sends a crafted email, and when the target opens it in OWA, the script runs in their session and can read or send mail as them.",
+        "Ivanti says it affects Exchange Server Subscription Edition at any update level, that Exchange Online is not affected, and that Exchange 2016 and 2019 will not get a fix at all. CISA added it to its Known Exploited Vulnerabilities catalog on 7 December. Microsoft's only defence for now is a temporary mitigation, the same one it used for May's CVE-2026-42897. Ivanti points out that admins were told to remove that mitigation after July, so many servers may not have it. Check every server:"
+      ],
+      "code": "Get-ExchangeServer | Format-List Name,MitigationsApplied,MitigationsBlocked",
+      "bullets": [
+        "If the mitigation is **blocked**, unblock it. Ivanti says servers that cannot use the automatic mitigation service, such as disconnected ones, should apply it manually with Microsoft's EOMT script.",
+        "Expect side effects: Ivanti lists broken OWA calendar printing, missing inline images and HTTP 500 errors on published calendars.",
+        "The Cloud Security Alliance's briefing advises starting any forensic look-back from before 6 December, when the flaw was disclosed."
+      ]
+    },
+    {
+      "h": "What should you patch first this month?",
+      "ps": [
+        "ZDI's priority is simple: Exchange first if you run it on-premises, then the Windows OLE bug. Ivanti frames the two exploited issues as \"exposure problems before they are patching problems\". Putting both together, this is the order I would use:"
+      ],
+      "bullets": [
+        "**Exchange SE:** confirm the CVE-2026-145693 mitigation on every Mailbox server today, then install this month's Exchange fixes. ZDI also flags CVE-2026-132569, an unauthenticated Exchange RCE via a crafted attachment.",
+        "**Azure API Management (Classic tiers):** CVE-2026-139934 (CVSS 9.8) was exploited to steal API credentials. The fix is on Microsoft's side, but ZDI and Ivanti both say you still need to rotate secrets. If you rotated after the November Azure Service Health notices, ZDI says you do not need to again.",
+        "**Internet-facing servers:** the .NET Framework update on every Windows Server hosting web apps, Exchange or SharePoint, and the SharePoint fixes. ZDI's advice: audit where SharePoint is reachable remotely and patch quickly.",
+        "**Everything with Windows OLE:** CVE-2026-135353 goes out with the cumulative update, so push it fast across the fleet.",
+        "**Then the bulk:** Hyper-V hosts (Ivanti counts 38 Critical bugs there), Office, SQL Server and developer tools on your normal schedule."
+      ],
+      "image": {
+        "src": "/blog/december-2026-patch-tuesday/fig-2.webp",
+        "width": 1200,
+        "height": 675,
+        "alt": "Four-step patch order: check the Exchange mitigation, rotate Azure API Management secrets, patch .NET and SharePoint on internet-facing servers, then roll out the Windows cumulative update",
+        "caption": "Exposure first: what is reachable from the internet gets fixed before what is merely numerous."
+      }
+    },
+    {
+      "h": "Why patch volume changes how developers should work",
+      "ps": [
+        "A count like 1,329 is a signal that manual review does not scale any more. Yesterday's [TeamCity build agent flaw](/blog/teamcity-build-agent-hijack) was the same lesson from a different angle: the servers that hurt you are the ones reachable from outside. If you own services on Windows Server, the useful habits are boring ones: know which of your hosts face the internet, keep an inventory of what runs on them (.NET, SharePoint, Exchange), and make the monthly cumulative update something your deploy pipeline can roll out and roll back without a meeting."
+      ]
+    },
+    {
+      "h": "What to watch next",
+      "ps": [
+        "Watch for Microsoft's permanent fix for CVE-2026-145693; Ivanti says there is no date yet. Watch whether any of the four wormable bugs gets a public proof of concept, since that usually brings mass scanning. And if you are still on Exchange 2016 or 2019, treat this as the moment to plan the move, because that version will stay exposed."
+      ]
+    }
+  ],
+  "takeaway": "I do not think the answer to 1,329 CVEs is panic, and it is not reading all of them either. Sort by exposure: what an unauthenticated attacker can reach from the internet goes first, everything else follows the normal cycle. This month that means checking the Exchange mitigation today, rotating Azure API Management secrets, and getting the .NET, SharePoint and Windows OLE fixes onto internet-facing servers this week.",
+  "sources": [
+    {
+      "name": "Zero Day Initiative: The December 2026 Security Update Review",
+      "url": "https://zerodayinitiative.com/blog/2026/12/8/the-december-2026-security-update-review"
+    },
+    {
+      "name": "SecurityWeek: Microsoft's December patches fix 1,300 flaws, but not the Exchange zero-day",
+      "url": "https://www.securityweek.com/microsofts-december-patches-fix-1300-flaws-but-not-the-exchange-zero-day/"
+    },
+    {
+      "name": "Ivanti: December 2026 Patch Tuesday",
+      "url": "https://www.ivanti.com/blog/december-2026-patch-tuesday"
+    },
+    {
+      "name": "Cloud Security Alliance: CISO Daily Briefing, 8 December 2026",
+      "url": "https://labs.cloudsecurityalliance.org/research/alt-ciso-briefing-2026-12-08/"
+    }
+  ]
+}

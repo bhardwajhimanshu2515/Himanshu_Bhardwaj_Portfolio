@@ -1,6 +1,16 @@
 {
-  "total": 13,
+  "total": 14,
   "latest": [
+    {
+      "kind": "article",
+      "date": "2026-12-09",
+      "title": "December 2026 Patch Tuesday: 1,329 CVEs and what to patch first",
+      "description": "1,329 Microsoft CVEs in one release, plus an Exchange zero-day with no patch. Here is the order I would patch in, and which servers to check today.",
+      "href": "/blog/december-2026-patch-tuesday",
+      "cover": "/blog/december-2026-patch-tuesday/cover.webp",
+      "coverAlt": "Title card: December 2026 Patch Tuesday, 1,329 CVEs in one release, more than Microsoft patched in all of 2020",
+      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7536286311180316672/"
+    },
     {
       "kind": "article",
       "date": "2026-12-08",
@@ -20,16 +30,6 @@
       "cover": null,
       "coverAlt": "",
       "linkedin": null
-    },
-    {
-      "kind": "article",
-      "date": "2026-12-06",
-      "title": "Chrome will stop trusting P-256 CAs: how to check your site",
-      "description": "Chrome will stop trusting ECDSA P-256 CA keys on 15 March 2027. How to check your TLS chain with openssl, who is affected and what to change before then.",
-      "href": "/blog/chrome-p256-ca-distrust",
-      "cover": "/blog/chrome-p256-ca-distrust/cover.webp",
-      "coverAlt": "Title card: Chrome will stop trusting P-256 CAs on 15 March 2027. Is your site on one?",
-      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7535199148929888257/"
     }
   ]
 }
