@@ -165,5 +165,17 @@
       "https://www.bleepingcomputer.com/news/security/critical-jetbrains-teamcity-flaw-exploited-to-hijack-build-agents/",
       "https://www.helpnetsecurity.com/2026/12/03/teamcity-vulnerability-cve-2026-136858-fixed/"
     ]
+  },
+  {
+    "date": "2026-12-09",
+    "slug": "microsoft-1329-cve-patch-tuesday",
+    "title": "1,329 fixes. One Patch Tuesday.",
+    "file": "2026-12-09-microsoft-1329-cve-patch-tuesday.pdf",
+    "topic_summary": "Microsoft December 2026 Patch Tuesday (8 Dec 2026): 1,329 CVEs in one release (811 Windows, 220 Office), more than the previous full-year record of 1,250 (2020); ~6,600 Microsoft CVEs patched in 2026 per ZDI. Top unauthenticated 9.8 bugs: Windows OLE RCE CVE-2026-135353 (wormable per ZDI), .NET Framework RCE CVE-2026-142748, SharePoint RCEs CVE-2026-130196/136562. Exchange OWA zero-day CVE-2026-145693 still unpatched.",
+    "sources": [
+      "https://www.securityweek.com/microsofts-december-patches-fix-1300-flaws-but-not-the-exchange-zero-day/",
+      "https://zerodayinitiative.com/blog/2026/12/8/the-december-2026-security-update-review",
+      "https://labs.cloudsecurityalliance.org/research/alt-ciso-briefing-2026-12-08/"
+    ]
   }
 ]
