@@ -177,5 +177,16 @@
       "https://zerodayinitiative.com/blog/2026/12/8/the-december-2026-security-update-review",
       "https://labs.cloudsecurityalliance.org/research/alt-ciso-briefing-2026-12-08/"
     ]
+  },
+  {
+    "date": "2026-12-10",
+    "slug": "linux-tcp-port-hijack",
+    "title": "Any local user could steal your server's port.",
+    "file": "2026-12-10-linux-tcp-port-hijack.pdf",
+    "topic_summary": "Linux kernel CVE-2026-143532 (disclosed 7 Dec 2026 on oss-security by Juan Agustin Niccolini, CVSS 7.8): a SO_REUSEPORT bind-conflict cache shortcut ignoring SO_BINDTODEVICE/IPV6_V6ONLY lets an unprivileged local process hijack a TCP listener on 0.0.0.0 and receive its new connections. Affects 4.11 to 7.4-rc3; fixed in 7.4-rc4 and stable 6.1.194, 6.6.164, 6.12.121, 6.18.67, 7.3.8. Public PoC; found with AI help per The Register.",
+    "sources": [
+      "https://www.openwall.com/lists/oss-security/2026/12/07/3",
+      "https://www.theregister.com/security/2026/12/08/nine-year-old-linux-kernel-bug-could-let-attackers-snoop-hijack-network-traffic/5315371"
+    ]
   }
 ]
