@@ -1,0 +1,114 @@
+{
+  "slug": "linux-tcp-port-hijack",
+  "date": "2026-12-10",
+  "title": "Linux TCP port hijack (CVE-2026-143532): any local user could take your port",
+  "seoTitle": "Linux TCP Port Hijack CVE-2026-143532: Check and Patch",
+  "description": "Could an unprivileged user quietly take over a port your Linux service listens on? CVE-2026-143532 allowed it for nine years. How to check and patch.",
+  "tags": [
+    "Linux kernel",
+    "TCP networking",
+    "Vulnerability management",
+    "Server security"
+  ],
+  "carousel": "2026-12-10-linux-tcp-port-hijack.pdf",
+  "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7536648710227877888/",
+  "cover": {
+    "src": "/blog/linux-tcp-port-hijack/cover.webp",
+    "og": "/blog/linux-tcp-port-hijack/cover.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Title card: any local user could steal your server's port. Linux CVE-2026-143532, CVSS 7.8, kernels 4.11 to 7.4-rc3.",
+    "caption": "CVE-2026-143532 let an unprivileged process take over a TCP port another program was already listening on."
+  },
+  "intro": [
+    "Have you ever trusted that once your service is listening on a port, that port is yours? I always have. `bind()` either succeeds or fails with `EADDRINUSE`, and that is the end of it. The **Linux TCP port hijack**, CVE-2026-143532, broke that assumption on every kernel from 4.11 onwards: an unprivileged local user could bind the same port and start receiving your service's new connections.",
+    "Juan Agustin Niccolini disclosed it on oss-security on 7 December 2026, with a working proof of concept. The kernel CNA scores it CVSS 7.8. Fixes are already in the stable kernels, so this is mostly a \"check what you are running\" job. Here is what I would look at."
+  ],
+  "sections": [
+    {
+      "h": "What is CVE-2026-143532?",
+      "ps": [
+        "It is a bug in how the kernel decides whether two sockets may share a TCP port with `SO_REUSEPORT`. Normally every new `bind()` is checked against the sockets already on that port. To make that faster, the kernel keeps a small cache: it remembers one socket that already passed the check, and lets later `SO_REUSEPORT` sockets that look like it skip the full check.",
+        "The problem, per the fix commit, is that the cache does not record the bound device (`SO_BINDTODEVICE`) or `SO_REUSEADDR`, and it records the address family and `IPV6_V6ONLY` without ever comparing them. So an attacker can first plant a harmless-looking IPv6-only socket on the port, which fills the cache, and then bind a dual-stack socket that skips the conflict check against your IPv4 listener.",
+        "The shortcut arrived with commit `637bc8bbe6c0` in Linux 4.11 (April 2017). The fix, titled \"tcp: Fix the SO_REUSEPORT bind cache admitting a conflicting socket\", only takes the fast path when family, `IPV6_V6ONLY`, bound device and `SO_REUSEADDR` all match. It was reviewed by Eric Dumazet and Kuniyuki Iwashima."
+      ],
+      "image": {
+        "src": "/blog/linux-tcp-port-hijack/fig-1.webp",
+        "width": 1200,
+        "height": 675,
+        "alt": "Flow diagram in four steps: your service listens on 0.0.0.0, the attacker binds an IPv6-only socket that fills the bind cache, a dual-stack socket then skips the conflict check, and new client connections go to the attacker",
+        "caption": "The bind cache let a later socket skip the conflict check because it looked like one that had already passed."
+      }
+    },
+    {
+      "h": "Who can exploit the Linux port hijack, and what do they get?",
+      "ps": [
+        "The attacker needs to run code on the machine as an ordinary user. No root, no capabilities, and your service does not need to use `SO_REUSEPORT` itself. The disclosure is blunt: no special configuration is needed, and TCP ports listening on `0.0.0.0` are affected. The published proof of concept targets a service on `0.0.0.0` that is not also listening on IPv6, and ports in the privileged range are out of reach for it (it exits with `EACCES` there).",
+        "What they get is the nasty part. According to the reporter, the attacker \"receives all the victim's new connections\" while your program keeps running and is never told anything is wrong. The PoC simply prints whatever the clients send. If those clients speak plain HTTP or a plaintext database protocol to that port, that is tokens and data handed to another user."
+      ],
+      "bullets": [
+        "**Most exposed:** shared development boxes, CI runners, multi-user servers, and any host where a low-privilege account or service could be compromised.",
+        "**Typical targets:** app servers, internal APIs and caches on high ports bound to `0.0.0.0`.",
+        "**Not the threat:** a remote attacker with no foothold on the machine. This is a local bug."
+      ]
+    },
+    {
+      "h": "Which Linux kernel versions fix CVE-2026-143532?",
+      "ps": [
+        "Affected: 4.11 up to 7.4-rc3. The fix landed in mainline **7.4-rc4** and in the stable releases **6.1.194, 6.6.164, 6.12.121, 6.18.67 and 7.3.8**, published on 6 December. Debian has issued DLA-4974-1 for its LTS release. Red Hat's pages were still settling on a rating when I read them (one says Important, the Bugzilla entry says Moderate), and Red Hat says no mitigation meets its criteria, so watch your vendor's errata rather than the upstream numbers.",
+        "Start by checking what you run and what is listening on the wildcard address:"
+      ],
+      "code": "uname -r                                  # compare with the fixed versions above\nss -ltnp | grep -E '0\\.0\\.0\\.0:'         # TCP listeners on all IPv4 addresses\nsysctl net.ipv4.ip_unprivileged_port_start   # ports below this need privilege",
+      "image": {
+        "src": "/blog/linux-tcp-port-hijack/fig-2.webp",
+        "width": 1200,
+        "height": 675,
+        "alt": "Checklist: check uname -r against 6.1.194, 6.6.164, 6.12.121, 6.18.67, 7.3.8 or 7.4-rc4; list 0.0.0.0 listeners with ss; prioritise shared hosts and CI runners; install your distro's kernel update and reboot",
+        "caption": "Check the kernel, find wildcard listeners, then patch the shared machines first."
+      }
+    },
+    {
+      "h": "Is there a workaround if I cannot reboot yet?",
+      "ps": [
+        "Not a clean one. The disclosure says there is \"no general mitigation for this issue\" without side effects. Its suggestions are to restrict unprivileged port binding or to limit which ports each service may bind, and both can break things that rely on them. A contributor on Red Hat's Bugzilla floated booting with `ipv6.disable=1`, but marked it as not yet validated, so I would not lean on it.",
+        "My honest advice: schedule the kernel update and the reboot. In the meantime, look hard at who can log in or run jobs on the machines with important wildcard listeners, and move anything plaintext and sensitive off shared hosts if you can."
+      ]
+    },
+    {
+      "h": "Why this kernel bug is worth a closer look",
+      "ps": [
+        "As someone who sends patches to the kernel, I find this one instructive. The cache was a reasonable performance idea: bind conflict scans get expensive on busy ports. But a cache that skips a security check has to capture every input the check uses, and this one missed four. It survived nine years because nothing crashed; the wrong socket simply won.",
+        "It is also a reminder that \"my port\" is a kernel promise, not something your application enforces. If you are already in patching mode after [December's Patch Tuesday](/blog/december-2026-patch-tuesday), add your Linux kernels to the same list."
+      ]
+    },
+    {
+      "h": "What to watch next",
+      "ps": [
+        "A public PoC usually means the bug turns up in post-exploitation toolkits, so expect it to be used after an initial foothold rather than as a way in. SecurityOnline reported no confirmed exploitation and it is not in CISA's KEV catalog yet. Watch for Red Hat and other distros to publish fixed kernel builds, and check managed platforms where you do not control the kernel."
+      ]
+    }
+  ],
+  "takeaway": "CVE-2026-143532 is not a remote takeover, but it quietly breaks something every server developer assumes: that the process listening on a port is the one that gets its connections. Run `uname -r`, compare it with 6.1.194, 6.6.164, 6.12.121, 6.18.67 or 7.3.8, patch the shared and multi-user machines first, and reboot. It is a small job for a bug that sat unnoticed for nine years.",
+  "sources": [
+    {
+      "name": "oss-security: Linux TCP port hijack by unprivileged users (4.11 to 7.4-rc3)",
+      "url": "https://openwall.com/lists/oss-security/2026/12/07/3"
+    },
+    {
+      "name": "Red Hat Customer Portal: CVE-2026-143532",
+      "url": "https://access.redhat.com/security/cve/cve-2026-143532"
+    },
+    {
+      "name": "Red Hat Bugzilla 2591939: unauthorized port binding via SO_REUSEPORT cache validation flaw",
+      "url": "https://bugzilla.redhat.com/show_bug.cgi?id=2591939"
+    },
+    {
+      "name": "OpenCVE: CVE-2026-143532",
+      "url": "https://app.opencve.io/cve/CVE-2026-143532"
+    },
+    {
+      "name": "SecurityOnline: CVE-2026-143532 Linux TCP Port Hijack PoC Exploit Released",
+      "url": "https://securityonline.info/cve-2026-143532-linux-tcp-port-hijack-poc/"
+    }
+  ]
+}

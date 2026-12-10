@@ -1,6 +1,16 @@
 {
-  "total": 14,
+  "total": 15,
   "latest": [
+    {
+      "kind": "article",
+      "date": "2026-12-10",
+      "title": "Linux TCP port hijack (CVE-2026-143532): any local user could take your port",
+      "description": "Could an unprivileged user quietly take over a port your Linux service listens on? CVE-2026-143532 allowed it for nine years. How to check and patch.",
+      "href": "/blog/linux-tcp-port-hijack",
+      "cover": "/blog/linux-tcp-port-hijack/cover.webp",
+      "coverAlt": "Title card: any local user could steal your server's port. Linux CVE-2026-143532, CVSS 7.8, kernels 4.11 to 7.4-rc3.",
+      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7536648710227877888/"
+    },
     {
       "kind": "article",
       "date": "2026-12-09",
@@ -20,16 +30,6 @@
       "cover": "/blog/teamcity-build-agent-hijack/cover.webp",
       "coverAlt": "Title card: your CI server might let a fake build agent in. TeamCity CVE-2026-136858, CVSS 9.1, patch now.",
       "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7535923898534780928/"
-    },
-    {
-      "kind": "carousel",
-      "date": "2026-12-07",
-      "title": "An email that runs code in your inbox",
-      "description": "",
-      "href": "/carousels/2026-12-07-exchange-owa-zero-day.pdf",
-      "cover": null,
-      "coverAlt": "",
-      "linkedin": null
     }
   ]
 }
