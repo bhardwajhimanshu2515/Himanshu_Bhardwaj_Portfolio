@@ -1,6 +1,16 @@
 {
-  "total": 15,
+  "total": 16,
   "latest": [
+    {
+      "kind": "article",
+      "date": "2026-12-11",
+      "title": "orjson vulnerabilities: unpatched flaws in Python's fast JSON library",
+      "description": "What if a signed, non-admin token came out of your JSON parser as admin: true? orjson's unpatched flaws do that. How to check and migrate off it today.",
+      "href": "/blog/orjson-unpatched-vulnerabilities",
+      "cover": "/blog/orjson-unpatched-vulnerabilities/cover.webp",
+      "coverAlt": "Title card: your JSON parser could make a user admin. Unpatched orjson flaws, versions 3.10.6 to 3.13.0, no upstream fix.",
+      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7537011091542028288/"
+    },
     {
       "kind": "article",
       "date": "2026-12-10",
@@ -20,16 +30,6 @@
       "cover": "/blog/december-2026-patch-tuesday/cover.webp",
       "coverAlt": "Title card: December 2026 Patch Tuesday, 1,329 CVEs in one release, more than Microsoft patched in all of 2020",
       "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7536286311180316672/"
-    },
-    {
-      "kind": "article",
-      "date": "2026-12-08",
-      "title": "TeamCity CVE-2026-136858: how a fake build agent gets your secrets",
-      "description": "TeamCity CVE-2026-136858 lets an attacker with no account pose as a build agent and take its secrets. What to patch, what to check in logs, what to rotate.",
-      "href": "/blog/teamcity-build-agent-hijack",
-      "cover": "/blog/teamcity-build-agent-hijack/cover.webp",
-      "coverAlt": "Title card: your CI server might let a fake build agent in. TeamCity CVE-2026-136858, CVSS 9.1, patch now.",
-      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7535923898534780928/"
     }
   ]
 }

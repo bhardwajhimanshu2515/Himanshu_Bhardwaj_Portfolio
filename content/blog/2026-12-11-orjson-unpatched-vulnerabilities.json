@@ -1,0 +1,116 @@
+{
+  "slug": "orjson-unpatched-vulnerabilities",
+  "date": "2026-12-11",
+  "title": "orjson vulnerabilities: unpatched flaws in Python's fast JSON library",
+  "seoTitle": "orjson Vulnerabilities: Unpatched Flaws and How to Migrate",
+  "description": "What if a signed, non-admin token came out of your JSON parser as admin: true? orjson's unpatched flaws do that. How to check and migrate off it today.",
+  "tags": [
+    "Python security",
+    "orjson",
+    "Supply-chain security",
+    "Vulnerability management"
+  ],
+  "carousel": "2026-12-11-orjson-unpatched-flaws.pdf",
+  "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7537011091542028288/",
+  "cover": {
+    "src": "/blog/orjson-unpatched-vulnerabilities/cover.webp",
+    "og": "/blog/orjson-unpatched-vulnerabilities/cover.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Title card: your JSON parser could make a user admin. Unpatched orjson flaws, versions 3.10.6 to 3.13.0, no upstream fix.",
+    "caption": "Trail of Bits and OpenAI disclosed unpatched orjson flaws on 10 December 2026."
+  },
+  "intro": [
+    "Have you ever swapped `json` for `orjson` because a profiler told you to? I have, and I never once thought of the parser as part of my access control. The **orjson vulnerabilities** disclosed on 10 December 2026 change that: a correctly signed token that says `admin: false` can come out of `orjson.loads()` as `admin: true`, and serializing untrusted data can lead to code execution.",
+    "Trail of Bits and OpenAI found the bugs independently and published them together after the maintainer did not fix them. There is no patched upstream release. If your Python service uses orjson directly or through a dependency, this is a migration job, not an upgrade. Here is what happened and what I would do."
+  ],
+  "sections": [
+    {
+      "h": "What are the orjson vulnerabilities?",
+      "ps": [
+        "The Trail of Bits post describes two classes of bug. The first is **arbitrary code execution when serializing untrusted data** with `orjson.dumps()`. Coverage of the CERT/CC note describes heap out-of-bounds writes there, one triggered by deeply nested arrays and one by NumPy float64 arrays, with crash or denial of service as the baseline and code execution demonstrated by the reporter.",
+        "The second, found by OpenAI, is in parsing. orjson caches object keys to go faster, and that cache uses a weak hash. An attacker who picks key names can force collisions, evictions and overwrites, so the dictionary you get back is not the JSON you were sent. The post says this \"offers a pathway to privilege escalation.\"",
+        "Five CVE IDs have been assigned: CVE-2026-111182, -111186 and -111189 from OpenAI's CNA, and CVE-2026-120505 and -120506 from CERT.org. GitHub advisory records exist too, so `osv-scanner` and similar tools have started flagging lock files."
+      ]
+    },
+    {
+      "h": "How can a signed JWT become admin: true?",
+      "ps": [
+        "This is the part that made me stop and reread. In the post's example the attacker only controls one key name inside a token payload, and the server signs it honestly: `admin` is false. The standard library parses it as written. `orjson.loads()` on the same bytes returns `{'admin': True}`. The signature check passes, because the bytes were never tampered with; the parser is what lies.",
+        "It gets worse because the cache lives for the whole process. Trail of Bits shows an earlier request parsing `{\"admin\":false}` and a later, unrelated request then reading as `admin: True`. In a long-running web worker, one user's payload can change how another user's request is decoded."
+      ],
+      "image": {
+        "src": "/blog/orjson-unpatched-vulnerabilities/fig-1.webp",
+        "width": 1200,
+        "height": 675,
+        "alt": "Flow diagram in four steps: the attacker picks a key name, the server signs a token with admin false, the signature check passes, and orjson.loads returns admin true because of a key-cache collision",
+        "caption": "The token is valid; the key cache is what rewrites it during parsing."
+      }
+    },
+    {
+      "h": "Which orjson versions are affected, and is there a fix?",
+      "ps": [
+        "Affected: 3.13.0, all of 3.12.x and 3.11.x, and releases back to at least **3.10.6** from July 2024. Trail of Bits warns older versions may also be affected, so downgrading is not a workaround. There is no patched upstream release.",
+        "The timeline is the uncomfortable part. Trail of Bits emailed the maintainer on 6 August 2026. OpenAI brought in Seth Larson of the PSF and Jacob Finkelman of the Rust Foundation. The maintainer sent one reply on 26 August that, per the post, neither confirmed the bugs nor shared a threat model. Versions 3.12.0 and 3.13.0 shipped without fixes, and a 17 November disclosure deadline passed in silence.",
+        "Scale matters here: about 3,000 packages depend on orjson directly, about 17,000 indirectly, and it is downloaded around eight million times a day. Many teams have it without ever having typed its name."
+      ]
+    },
+    {
+      "h": "How do I check if my Python project uses orjson?",
+      "ps": [
+        "Start by finding out whether it is in your tree and who pulled it in. These are the commands the post suggests, run inside your project or virtualenv:"
+      ],
+      "code": "uv tree --frozen --invert --package orjson     # who depends on orjson (uv projects)\npython3 -m pip show orjson | grep \"Required-by: \"   # same question, pip/virtualenv",
+      "bullets": [
+        "**Listed as a direct dependency:** plan the migration below.",
+        "**Pulled in by another package:** check whether a newer release of that package has dropped orjson. One project I read fixed it by bumping `langsmith` and `langgraph-sdk`.",
+        "**Highest priority:** services that parse untrusted JSON for auth decisions, or call `orjson.dumps()` on user-shaped data, including NumPy arrays."
+      ]
+    },
+    {
+      "h": "How to migrate from orjson: json, pydantic_core or meteorjson",
+      "ps": [
+        "The long-term answer is the standard library `json`, or `pydantic_core` where it meets your performance and API needs. Be honest about the cost: Trail of Bits notes orjson is roughly ten times faster than `json` and has built-in NumPy support, and `json.dumps()` returns `str`, not `bytes`.",
+        "For a quick, low-risk swap, Trail of Bits released **meteorjson**, a fork that keeps the orjson 3.13 API with the reported bugs fixed. They will fix confirmed security issues in it until **31 May 2027**, and they say plainly that support beyond that is not guaranteed. Treat it as a bridge, not a destination:"
+      ],
+      "code": "uv add meteorjson && uv remove orjson\n# then in code:  import meteorjson as orjson\n#                from meteorjson import ...\n\n# for orjson pulled in by dependencies, an import hook:\nuv add 'meteorjson[orjson]'",
+      "image": {
+        "src": "/blog/orjson-unpatched-vulnerabilities/fig-2.webp",
+        "width": 1200,
+        "height": 675,
+        "alt": "Checklist: find orjson with uv tree or pip show, swap to meteorjson as a stopgap, plan a move to json or pydantic_core before 31 May 2027, and do not downgrade",
+        "caption": "Find it, swap to the fork as a stopgap, and plan the real move before May 2027."
+      }
+    },
+    {
+      "h": "What this says about open-source dependencies",
+      "ps": [
+        "The `[orjson]` shim has limits: it can fail if orjson is imported before the hook runs, and it does not uninstall the real package. With uv you can exclude it via `exclude-dependencies = [\"orjson\"]` under `[tool.uv]`, then run your full test suite.",
+        "As an npm maintainer, I read this less as a story about one person and more about single-maintainer projects that become critical infrastructure. Performance libraries get adopted on benchmarks alone. It is the same lesson as the [TeamCity build agent hijack](/blog/teamcity-build-agent-hijack): your supply chain includes code you never chose directly, so know who maintains it and what you would do if they went quiet."
+      ]
+    }
+  ],
+  "takeaway": "I like orjson, and I have used it for exactly the reason everyone does: speed. But a parser that can turn `admin: false` into `admin: true` cannot sit under an auth path with no fix in sight. Run `uv tree --invert --package orjson` or `pip show orjson` today, move to meteorjson if you need a quick bridge, and put the switch to `json` or `pydantic_core` on the roadmap before 31 May 2027.",
+  "sources": [
+    {
+      "name": "Trail of Bits: Unpatched critical vulnerabilities in orjson",
+      "url": "https://blog.trailofbits.com/2026/12/10/unpatched-critical-vulnerabilities-in-orjson/"
+    },
+    {
+      "name": "Let's Data Science: Trail of Bits and OpenAI disclose unpatched orjson code execution flaws",
+      "url": "https://letsdatascience.com/news/trail-of-bits-and-openai-disclose-unpatched-orjson-code-exec-ca328cd3"
+    },
+    {
+      "name": "FOSSwire: Unpatched orjson flaws allow code execution and JSON cache poisoning",
+      "url": "https://fosswire.org/news/unpatched-orjson-flaws-allow-code-execution-and-json-cache-p"
+    },
+    {
+      "name": "MLQ: Trail of Bits and OpenAI disclose unpatched critical flaws in Python's orjson",
+      "url": "https://mlq.ai/news/trail-of-bits-and-openai-disclose-unpatched-critical-flaws-in-pythons-orjson-release-meteorjson-fork/"
+    },
+    {
+      "name": "GitHub: local-deep-research issue #10671 (orjson advisory IDs and dependency fix)",
+      "url": "https://github.com/LearningCircuit/local-deep-research/issues/10671"
+    }
+  ]
+}
