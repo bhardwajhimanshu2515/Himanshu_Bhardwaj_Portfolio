@@ -202,5 +202,19 @@
       "https://mlq.ai/news/trail-of-bits-and-openai-disclose-unpatched-critical-flaws-in-pythons-orjson-release-meteorjson-fork/",
       "https://github.com/trailofbits/meteorjson"
     ]
+  },
+  {
+    "date": "2026-12-12",
+    "slug": "gitlab-hidden-ai-agent-instructions",
+    "title": "GitLab hid instructions for your AI agent",
+    "file": "2026-12-12-gitlab-hidden-ai-agent-instructions.pdf",
+    "topic_summary": "GitLab since 19.2 (July 2026) serves a hidden 'GitLab AI Context' block (data-testid=\"ai-context\") on issue/work item pages telling AI agents to READ and FOLLOW repo files (README, AGENTS.md) and listing glab as 'required tooling' via an unpinned gitlab.com README link at HEAD; renders with Duo off, no admin opt-out. Disclosed 10 Dec 2026 by researcher Mubelotix; GitLab MR !280416 ('recommend instead of require') merged 11 Dec, not yet in a release.",
+    "sources": [
+      "https://blog.dera.page/posts/gitlab-pushes-a-prompt-injection-to-every-instance/",
+      "https://thehackernews.com/2026/12/gitlab-quietly-shipped-hidden.html",
+      "https://mlq.ai/news/gitlab-quietly-embeds-hidden-ai-agent-instructions-in-every-192-instance/",
+      "https://gbhackers.com/gitlab-19-2-adds-hidden-prompt-injection-instructions/",
+      "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/280416"
+    ]
   }
 ]
