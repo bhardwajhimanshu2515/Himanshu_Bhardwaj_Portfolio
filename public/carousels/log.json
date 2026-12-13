@@ -216,5 +216,17 @@
       "https://gbhackers.com/gitlab-19-2-adds-hidden-prompt-injection-instructions/",
       "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/280416"
     ]
+  },
+  {
+    "date": "2026-12-13",
+    "slug": "glibc-26-year-old-root-bug",
+    "title": "A 26-year-old glibc bug can hand out root",
+    "file": "2026-12-13-glibc-26-year-old-root-bug.pdf",
+    "topic_summary": "glibc CVE-2026-136270 (GLIBC-SA-2026-0033, disclosed 8 Dec 2026 on oss-security, CVSS 7.8): OUTPUT_CHARSET not sanitized for AT_SECURE/setuid programs, local privilege escalation; affects glibc 2.2 (Nov 2000) to 2.44; found by Ozgun Kultekin (Wakefield); fixed for 2.45, Ubuntu USN-9730-1, Debian DSA-6693-1; no public exploit, not in KEV.",
+    "sources": [
+      "https://www.openwall.com/lists/oss-security/2026/12/08/8",
+      "https://security-tracker.debian.org/tracker/CVE-2026-136270",
+      "https://thehackernews.com/2026/12/26-year-old-glibc-flaw-could-let-local.html"
+    ]
   }
 ]
