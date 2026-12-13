@@ -1,0 +1,103 @@
+{
+  "slug": "glibc-output-charset-root-bug",
+  "date": "2026-12-13",
+  "title": "glibc CVE-2026-136270: the 26-year-old OUTPUT_CHARSET bug that can give root",
+  "seoTitle": "glibc CVE-2026-136270: 26-Year-Old Root Bug and the Fix",
+  "description": "Can one environment variable turn a normal Linux user into root? glibc CVE-2026-136270 allowed it since 2000. Who is affected and how to patch today.",
+  "tags": ["glibc", "Linux security", "Privilege escalation", "Vulnerability management"],
+  "carousel": "2026-12-13-glibc-26-year-old-root-bug.pdf",
+  "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7537735870544715776/",
+  "cover": {
+    "src": "/blog/glibc-output-charset-root-bug/cover.webp",
+    "og": "/blog/glibc-output-charset-root-bug/cover.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Title card: a 26-year-old glibc bug can hand out root. CVE-2026-136270, CVSS 7.8, glibc 2.2 to 2.44, fixed in 2.45.",
+    "caption": "CVE-2026-136270 let the OUTPUT_CHARSET variable reach setuid programs unfiltered for 26 years."
+  },
+  "intro": [
+    "Have you ever typed `passwd` or `su` and thought about which of your environment variables follow you into that root process? Most of us never do, because glibc is supposed to strip the dangerous ones for us. The **glibc privilege escalation** bug CVE-2026-136270 is about one variable it forgot: `OUTPUT_CHARSET`, missing from that list since glibc 2.2 shipped in November 2000.",
+    "The glibc project published it on oss-security on 8 December 2026 as GLIBC-SA-2026-0033, rated CVSS 7.8. It was found by Ozgun Kultekin of wakefield. Debian, Ubuntu, Red Hat and Amazon Linux already ship fixed packages, so for most of you this is a patch-and-reboot job. Here is what actually goes wrong, and what I would check."
+  ],
+  "sections": [
+    {
+      "h": "What is glibc CVE-2026-136270?",
+      "ps": [
+        "When a program runs setuid, setgid or with file capabilities, the kernel marks it `AT_SECURE`. The glibc dynamic loader then removes a list of risky environment variables before the program starts. That list lives in `sysdeps/generic/unsecvars.h` and already includes relatives such as `NLSPATH`, `LOCPATH` and `GCONV_PATH`.",
+        "`OUTPUT_CHARSET` was never on it. The advisory puts it plainly: the variable \"is not sanitized and is passed to AT_SECURE programs\". So whatever value an ordinary user sets arrives intact inside a program running as root.",
+        "Every glibc from 2.2 to 2.44 is affected. The fix, commit `360590d3b233`, is in glibc 2.45."
+      ]
+    },
+    {
+      "h": "How can an environment variable become a root exploit?",
+      "ps": [
+        "`OUTPUT_CHARSET` belongs to gettext, the translation machinery inside glibc. According to Corgea's write-up, `dcigettext()` uses iconv to convert a translated message into the charset that variable names. Many programs pass that translated message straight to a printf-style function as the format string.",
+        "Normally that is safe, because translations do not contain stray `%` signs. But if the attacker picks a charset that is not ASCII-compatible, such as an ISO-2022 variant, EBCDIC or UTF-7, re-encoding can produce `%` bytes that were never in the translation. Corgea showed an ISO-2022-JP conversion making `%s%s` appear. A format string the attacker shapes inside a root process is a classic path to memory writes, which is why upstream calls this privilege escalation."
+      ],
+      "image": {
+        "src": "/blog/glibc-output-charset-root-bug/fig-1.webp",
+        "width": 1200,
+        "height": 675,
+        "alt": "Flow diagram in four steps: a local user sets OUTPUT_CHARSET, runs a setuid program, gettext re-encodes a translated message and creates percent signs, and the program's printf treats them as format directives while running as root",
+        "caption": "The bug chain: an unfiltered variable, a charset conversion, and a translated message used as a format string."
+      }
+    },
+    {
+      "h": "Who is affected by the glibc OUTPUT_CHARSET bug?",
+      "ps": [
+        "The attacker needs a local account and the ability to run standard setuid programs. That is every multi-user Linux box running glibc. Nobody can use this from the network alone; it turns a foothold into root.",
+        "The machines I would worry about first are the ones where people or jobs you do not fully trust run code:"
+      ],
+      "bullets": [
+        "**Shared servers** and university or lab machines with many logins.",
+        "**CI runners** that execute pull-request code on a host that still has setuid binaries.",
+        "**Developer jump boxes** and bastions, where one compromised account should not mean root.",
+        "**Not affected:** musl-based systems such as Alpine, unless glibc was installed separately."
+      ]
+    },
+    {
+      "h": "How do I patch CVE-2026-136270 on Debian, Ubuntu and RHEL?",
+      "ps": [
+        "Install your distribution's glibc update, then reboot or at least restart long-running services, because processes keep the old libc mapped. Fixed builds I could confirm today:"
+      ],
+      "bullets": [
+        "**Debian:** trixie `2.41-12+deb13u6` (DSA-6693-1), bookworm `2.36-9+deb12u15` (DLA-4975-1), sid `2.43-9`.",
+        "**Ubuntu** (USN-9730-1, as reported): 24.04 LTS `2.39-0ubuntu8.13`, 22.04 LTS `2.35-0ubuntu3.19`, plus 26.04 and 26.10.",
+        "**RHEL 8, 9 and 10:** RHSA-2026:110773, RHSA-2026:110819 and RHSA-2026:110775.",
+        "**Amazon Linux:** ALAS2-2026-4212 for AL2 and ALAS2023-2026-3597 for AL2023.",
+        "**Still waiting** when I checked: SUSE, Fedora, and Ubuntu 20.04 and 18.04."
+      ],
+      "code": "ldd --version | head -1                 # upstream version; distro builds carry backports\ndpkg -l libc6 | tail -1                 # Debian/Ubuntu package version\nrpm -q glibc                            # RHEL/Amazon Linux package version\nfind / -xdev -type f \\( -perm -4000 -o -perm -2000 \\) 2>/dev/null   # setuid/setgid binaries",
+      "image": {
+        "src": "/blog/glibc-output-charset-root-bug/fig-2.webp",
+        "width": 1200,
+        "height": 675,
+        "alt": "Checklist: check your glibc package version against the distro fix, install the update and reboot, patch shared servers and CI runners first, and remove unneeded setuid bits",
+        "caption": "Check the package, patch the shared machines first, reboot, and trim setuid binaries."
+      }
+    },
+    {
+      "h": "What if I cannot update glibc yet?",
+      "ps": [
+        "There is no switch to turn this off, but you can shrink the exposure. Corgea suggests running untrusted jobs in containers or VMs that contain no setuid binaries, mounting job workspaces `nosuid`, and removing the setuid bit from binaries that do not need it. It is also worth grepping shell histories and CI configs for `OUTPUT_CHARSET`, since legitimate use is rare.",
+        "As of The Hacker News report, there was no known exploitation and the bug was not in CISA's KEV catalog. Corgea says plainly \"We found no public exploit\". I would not wait for one."
+      ]
+    },
+    {
+      "h": "Why a 26-year-old glibc bug matters to developers",
+      "ps": [
+        "I find this one humbling. The denylist approach worked for decades because each new risky variable got added when someone noticed it. `OUTPUT_CHARSET` simply never got noticed, while its neighbours `NLSPATH` and `GCONV_PATH` did. Any security check that relies on a list of bad inputs is only as good as the last person who updated the list.",
+        "It also pairs with the [Linux TCP port hijack](/blog/linux-tcp-port-hijack) from earlier this week: two local bugs, both found in code everyone assumed was settled. Watch for the three other glibc advisories published the same day (CVE-2026-145112, CVE-2026-146837 and CVE-2026-146838), which these distro updates do not fix, and for SUSE and Fedora builds."
+      ]
+    }
+  ],
+  "takeaway": "CVE-2026-136270 is not a remote bug, but on any machine where someone else can run code, it turns that foothold into root. Check your glibc package against your distro's fixed version, update the shared servers and CI runners first, reboot, and take the setuid bit off anything that does not need it. Twenty-six years is long enough.",
+  "sources": [
+    {"name": "oss-security: GLIBC-SA-2026-0033 / CVE-2026-136270 and related glibc advisories", "url": "https://www.openwall.com/lists/oss-security/2026/12/08/8"},
+    {"name": "Debian security tracker: CVE-2026-136270", "url": "https://security-tracker.debian.org/tracker/CVE-2026-136270"},
+    {"name": "Red Hat Bugzilla 2584374: glibc OUTPUT_CHARSET not sanitized for AT_SECURE programs", "url": "https://bugzilla.redhat.com/show_bug.cgi?id=2584374"},
+    {"name": "Amazon Linux Security Center: CVE-2026-136270", "url": "https://explore.alas.aws.amazon.com/CVE-2026-136270.html"},
+    {"name": "Corgea: CVE-2026-136270 glibc OUTPUT_CHARSET setuid format string", "url": "https://corgea.com/research/cve-2026-136270-glibc-output-charset-setuid-format-string-december-2026"},
+    {"name": "The Hacker News: 26-year-old glibc flaw could let local users gain root", "url": "https://thehackernews.com/2026/12/26-year-old-glibc-flaw-could-let-local.html"}
+  ]
+}

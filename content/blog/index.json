@@ -1,6 +1,16 @@
 {
-  "total": 17,
+  "total": 18,
   "latest": [
+    {
+      "kind": "article",
+      "date": "2026-12-13",
+      "title": "glibc CVE-2026-136270: the 26-year-old OUTPUT_CHARSET bug that can give root",
+      "description": "Can one environment variable turn a normal Linux user into root? glibc CVE-2026-136270 allowed it since 2000. Who is affected and how to patch today.",
+      "href": "/blog/glibc-output-charset-root-bug",
+      "cover": "/blog/glibc-output-charset-root-bug/cover.webp",
+      "coverAlt": "Title card: a 26-year-old glibc bug can hand out root. CVE-2026-136270, CVSS 7.8, glibc 2.2 to 2.44, fixed in 2.45.",
+      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7537735870544715776/"
+    },
     {
       "kind": "article",
       "date": "2026-12-12",
@@ -20,16 +30,6 @@
       "cover": "/blog/orjson-unpatched-vulnerabilities/cover.webp",
       "coverAlt": "Title card: your JSON parser could make a user admin. Unpatched orjson flaws, versions 3.10.6 to 3.13.0, no upstream fix.",
       "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7537011091542028288/"
-    },
-    {
-      "kind": "article",
-      "date": "2026-12-10",
-      "title": "Linux TCP port hijack (CVE-2026-143532): any local user could take your port",
-      "description": "Could an unprivileged user quietly take over a port your Linux service listens on? CVE-2026-143532 allowed it for nine years. How to check and patch.",
-      "href": "/blog/linux-tcp-port-hijack",
-      "cover": "/blog/linux-tcp-port-hijack/cover.webp",
-      "coverAlt": "Title card: any local user could steal your server's port. Linux CVE-2026-143532, CVSS 7.8, kernels 4.11 to 7.4-rc3.",
-      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7536648710227877888/"
     }
   ]
 }
