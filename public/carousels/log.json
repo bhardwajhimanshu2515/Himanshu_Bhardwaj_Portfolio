@@ -228,5 +228,19 @@
       "https://security-tracker.debian.org/tracker/CVE-2026-136270",
       "https://thehackernews.com/2026/12/26-year-old-glibc-flaw-could-let-local.html"
     ]
+  },
+  {
+    "date": "2026-12-14",
+    "slug": "vite-dev-server-rce-exploited",
+    "title": "Your Vite dev server is now a live target",
+    "file": "2026-12-14-vite-dev-server-rce-exploited.pdf",
+    "topic_summary": "Vite CVE-2026-140097 (GHSA-p4f5-76q4-ffq7, CVSS 4.0 9.1): unescaped module IDs (__vite-browser-external / __vite-optional-peer-dep) let an unauthenticated GET to a network-exposed dev server (--host / server.host) read files and run code; affects Vite 4.0.0-8.3.6 and vite-plus <1.5.1, fixed in 6.4.6/7.3.8/8.1.7/8.2.5/8.3.7 and vite-plus 1.5.1. Exploited in the wild (Unit 42, 10 Dec 2026: Rust loader + customised Havoc implant); added to CISA KEV 11 Dec 2026.",
+    "sources": [
+      "https://github.com/vitejs/vite/security/advisories/GHSA-p4f5-76q4-ffq7",
+      "https://www.cisa.gov/news-events/alerts/2026/12/11/cisa-adds-one-known-exploited-vulnerability-catalog",
+      "https://thehackernews.com/2026/12/hackers-exploit-critical-vite-flaw-to.html",
+      "https://securityonline.info/cve-2026-140097-vite-dev-server-rce-exploited/",
+      "https://labs.cloudsecurityalliance.org/research/alt-ciso-briefing-2026-12-13"
+    ]
   }
 ]
