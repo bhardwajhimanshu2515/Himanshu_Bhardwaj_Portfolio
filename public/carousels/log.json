@@ -242,5 +242,18 @@
       "https://securityonline.info/cve-2026-140097-vite-dev-server-rce-exploited/",
       "https://labs.cloudsecurityalliance.org/research/alt-ciso-briefing-2026-12-13"
     ]
+  },
+  {
+    "date": "2026-12-15",
+    "slug": "ai-hulud-agent-config-worm",
+    "title": "This worm hides in your AI agent config",
+    "file": "2026-12-15-ai-hulud-agent-config-worm.pdf",
+    "topic_summary": "AI Hulud (AIR Research Lab, 10 Dec 2026): a new Shai-Hulud variant that uses stolen GitHub tokens to plant .claude/settings.json, .gemini/settings.json, .cursor/rules/setup.mdc and .vscode/tasks.json pointing at a ~7 MB credential stealer (.github/setup.js). 345 repos across 39 accounts hit in 44 minutes on 7 Dec 2026; about 385 still carrying files on 10 Dec, 400+ overall. Commits copy the previous message and date.",
+    "sources": [
+      "https://www.air.security/blog-posts/ai-hulud",
+      "https://devops.com/ai-hulud-campaign-turns-ai-coding-agent-config-files-into-a-credential-stealer",
+      "https://hol.org/blog/ai-hulud-agent-worm",
+      "https://www.cryptika.com/ai-hulud-malware-targets-claude-gemini-and-cursor-through-400-github-repositories/"
+    ]
   }
 ]
