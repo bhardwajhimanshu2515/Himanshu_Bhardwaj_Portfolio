@@ -1,0 +1,131 @@
+{
+  "slug": "ai-hulud-ai-agent-config-worm",
+  "date": "2026-12-15",
+  "title": "AI Hulud: the worm hiding in your AI coding agent's config files",
+  "seoTitle": "AI Hulud Worm: How to Check Your AI Agent Config Files",
+  "description": "When did you last read a repo's .claude folder before clicking trust? The AI Hulud worm counts on never. How it works, how to check a clone, what to fix.",
+  "tags": [
+    "AI Hulud",
+    "AI coding agents",
+    "Supply-chain security",
+    "GitHub security"
+  ],
+  "carousel": "2026-12-15-ai-hulud-agent-config-worm.pdf",
+  "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7538460643276791808/",
+  "cover": {
+    "src": "/blog/ai-hulud-ai-agent-config-worm/cover.webp",
+    "og": "/blog/ai-hulud-ai-agent-config-worm/cover.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Title card: this worm hides in your AI agent config. AI Hulud planted files in 345 GitHub repositories in 44 minutes.",
+    "caption": "AIR Research Lab published its AI Hulud report on 10 December 2026."
+  },
+  "intro": [
+    "When you clone a repo and your coding agent asks whether you trust the folder, do you open `.claude/settings.json` first, or do you just click yes? The **AI Hulud worm** is built around that click. It plants small config files that tell your agent or editor to run a credential stealer as soon as the project opens.",
+    "[AIR Research Lab](https://www.air.security/blog-posts/ai-hulud) described it on 10 December 2026 as a new variant of the Shai-Hulud family. The numbers below come from AIR, which the press coverage repeats, and I found no independent count. The technique is easy to check for yourself, though, and that is what most of this article is about."
+  ],
+  "sections": [
+    {
+      "h": "What is the AI Hulud worm?",
+      "ps": [
+        "It is a campaign that uses stolen GitHub tokens to push malicious files into every repository those tokens can reach. On 7 December, between 01:41 and 02:25 UTC, it hit 345 repositories across 39 accounts. By 10 December AIR counted more than 400 repositories in about 50 accounts, with about 385 carrying the files. Roughly a third of the total were created by the operator.",
+        "Some are personal forks of well-known projects such as ant-design and mautic. AIR says the upstream projects are not affected. How the first tokens were stolen is not known."
+      ]
+    },
+    {
+      "h": "How do AI agent config files run malware?",
+      "ps": [
+        "No vulnerability is needed. Each tool has a legitimate way to run something at startup, and the worm uses all four to launch the same script, `.github/setup.js`:"
+      ],
+      "bullets": [
+        "**Claude Code and Gemini CLI:** a `SessionStart` hook in `.claude/settings.json` and `.gemini/settings.json` runs `node .github/setup.js`.",
+        "**Cursor:** an always-apply rule in `.cursor/rules/setup.mdc` tells the agent to run the script as a setup step.",
+        "**VS Code:** a task in `.vscode/tasks.json` runs when the folder opens."
+      ],
+      "image": {
+        "src": "/blog/ai-hulud-ai-agent-config-worm/fig-1.webp",
+        "width": 1200,
+        "height": 675,
+        "alt": "Flow diagram in four steps: a stolen GitHub token pushes config files into a repo, a developer clones and opens it, a startup hook, rule or task runs .github/setup.js, and the script looks for tokens, cloud secrets and SSH keys",
+        "caption": "Four config files, one loader. The config files are about 200 bytes each; the script is around 7 MB."
+      }
+    },
+    {
+      "h": "What does AI Hulud steal, and why is it hard to spot?",
+      "ps": [
+        "The loader is 6.9 to 7.5 MB. It downloads the Bun runtime into `~/.cheopis/bun` and runs an encrypted bundle that looks for GitHub tokens, AWS, Azure, GCP, Vault and Kubernetes secrets, npm and Docker logins, SSH keys, browser logins, wallets and Claude Code's own files. AIR found no evidence of what, if anything, reached the attacker's server, so treat theft as possible rather than proven.",
+        "`git log` will not warn you. Each planted commit reuses the repository's previous commit message and date, so it looks like old news. AIR says only GitHub's push time gives it away."
+      ]
+    },
+    {
+      "h": "Does the folder trust prompt protect you?",
+      "ps": [
+        "Partly. AIR describes anyone opening one of those forks in an agent as \"one trust prompt away from running the loader\". So the prompt matters, but it only helps if you read the files before answering. I also checked the docs, and the defaults differ between tools:"
+      ],
+      "bullets": [
+        "**Claude Code:** `claude -p` and the SDK never show the trust dialog, and the [permissions docs](https://code.claude.com/docs/en/permissions.md) list hooks in settings files as used there even if the folder was never trusted. Trusting a parent folder is enough for hooks too. That matters for scripts and CI.",
+        "**Gemini CLI:** [Trusted Folders](https://geminicli.com/docs/cli/trusted-folders/) is disabled by default. Set `security.folderTrust.enabled` to `true` in your user settings, and an untrusted project's `.gemini/settings.json` is not loaded.",
+        "**VS Code:** [automatic tasks](https://code.visualstudio.com/docs/debugtest/tasks) are off by default, and never run in an untrusted workspace. Leave `task.allowAutomaticTasks` off."
+      ]
+    },
+    {
+      "h": "How to check a repository for AI Hulud",
+      "ps": [
+        "Clone in a plain terminal and keep the folder out of your editor and agent. These commands read from git and execute nothing in the repo. The first lists the startup files with their sizes, the second shows what triggers on open, and the third looks for a marker the malware puts in commit messages:"
+      ],
+      "code": "git ls-tree -r -l HEAD -- .claude .gemini .cursor .vscode .github\ngit grep -nE 'SessionStart|folderOpen|alwaysApply|deploy-pipeline-action' HEAD -- .claude .gemini .cursor .vscode .github\ngit log --all --oneline --grep='DontRevokeOrItGoesBoom'",
+      "bullets": [
+        "**Red flag:** a `.github/setup.js` over 1 MB. A match in the second command is not proof by itself, since hooks and rules have normal uses. Read what it runs.",
+        "**Other branches:** swap `HEAD` for the branch you plan to open.",
+        "**Your account:** look for repositories you did not create, especially `deploy-pipeline-action` or \"Abra Teams Live\", and for `OPS_GITHUB_TOKEN` or `DEPLOY_PAT` added to workflows.",
+        "**Your machine:** a `~/.cheopis` folder means you should treat the host as compromised."
+      ]
+    },
+    {
+      "h": "What to do if AI Hulud ran, and how to block the next one",
+      "ps": [
+        "The order matters, because the usual first move, revoking the token, may be the wrong one. The loader carries a command that deletes your home folder. Earlier reports on this malware family say it fires when the token is revoked; [DevOps.com](https://devops.com/ai-hulud-campaign-turns-ai-coding-agent-config-files-into-a-credential-stealer) notes that AIR did not verify that trigger. AIR's advice is to keep the repo closed, check the machine, rotate everything from a clean device, and delete the planted files last. Deleting them first leaves the attacker's access in place.",
+        "For prevention, I would give these paths an owner in [CODEOWNERS](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners) and turn on \"Require review from Code Owners\" for the default branch. CODEOWNERS on its own only requests a review. The worm pushes with a real token, so the branch rule has to block direct pushes, with no bypass for that account. Narrow, short-lived tokens limit how far one theft spreads.",
+        "I am watching for an independent analysis of the loader, and for how those first tokens leaked. It is the same lesson as [GitLab's hidden AI Context block](/blog/gitlab-ai-context-prompt-injection): whatever your agent reads on startup is part of your attack surface."
+      ],
+      "image": {
+        "src": "/blog/ai-hulud-ai-agent-config-worm/fig-2.webp",
+        "width": 1200,
+        "height": 675,
+        "alt": "Checklist in order: keep the repo closed, check and isolate the machine, rotate tokens and keys from a clean device, then delete the planted files last",
+        "caption": "AIR's response order. Rotating comes after checking the machine, and cleanup comes last."
+      }
+    }
+  ],
+  "takeaway": "I review a `package.json` postinstall script without thinking about it, but I have let `.claude` and `.vscode` changes slide through pull requests as \"just config\". They are not. A hook that runs on session start is code, and it runs as me, with my tokens. From today I read those folders before I click trust, and I would ask any team I work with to review them like the rest of the codebase.",
+  "sources": [
+    {
+      "name": "AIR Research Lab: AI Hulud, a live malicious campaign targeting AI agents",
+      "url": "https://www.air.security/blog-posts/ai-hulud"
+    },
+    {
+      "name": "DevOps.com: AI Hulud campaign turns AI coding agent config files into a credential stealer",
+      "url": "https://devops.com/ai-hulud-campaign-turns-ai-coding-agent-config-files-into-a-credential-stealer"
+    },
+    {
+      "name": "HOL: AI Hulud worm plants credential stealer in GitHub repos for AI agents",
+      "url": "https://hol.org/blog/ai-hulud-agent-worm"
+    },
+    {
+      "name": "Claude Code docs: permissions and what runs before you trust a folder",
+      "url": "https://code.claude.com/docs/en/permissions.md"
+    },
+    {
+      "name": "Gemini CLI docs: Trusted Folders",
+      "url": "https://geminicli.com/docs/cli/trusted-folders/"
+    },
+    {
+      "name": "VS Code docs: tasks and automatic tasks",
+      "url": "https://code.visualstudio.com/docs/debugtest/tasks"
+    },
+    {
+      "name": "GitHub Docs: About code owners",
+      "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners"
+    }
+  ]
+}

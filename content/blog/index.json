@@ -1,6 +1,26 @@
 {
-  "total": 18,
+  "total": 20,
   "latest": [
+    {
+      "kind": "article",
+      "date": "2026-12-15",
+      "title": "AI Hulud: the worm hiding in your AI coding agent's config files",
+      "description": "When did you last read a repo's .claude folder before clicking trust? The AI Hulud worm counts on never. How it works, how to check a clone, what to fix.",
+      "href": "/blog/ai-hulud-ai-agent-config-worm",
+      "cover": "/blog/ai-hulud-ai-agent-config-worm/cover.webp",
+      "coverAlt": "Title card: this worm hides in your AI agent config. AI Hulud planted files in 345 GitHub repositories in 44 minutes.",
+      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7538460643276791808/"
+    },
+    {
+      "kind": "carousel",
+      "date": "2026-12-14",
+      "title": "Your Vite dev server is now a live target",
+      "description": "",
+      "href": "/carousels/2026-12-14-vite-dev-server-rce-exploited.pdf",
+      "cover": null,
+      "coverAlt": "",
+      "linkedin": null
+    },
     {
       "kind": "article",
       "date": "2026-12-13",
@@ -10,26 +30,6 @@
       "cover": "/blog/glibc-output-charset-root-bug/cover.webp",
       "coverAlt": "Title card: a 26-year-old glibc bug can hand out root. CVE-2026-136270, CVSS 7.8, glibc 2.2 to 2.44, fixed in 2.45.",
       "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7537735870544715776/"
-    },
-    {
-      "kind": "article",
-      "date": "2026-12-12",
-      "title": "GitLab AI Context: the hidden prompt injection on every work item page",
-      "description": "Has your AI agent been reading GitLab issues? Since 19.2, a hidden GitLab AI Context block tells it what to do. What it says and how to lock things down.",
-      "href": "/blog/gitlab-ai-context-prompt-injection",
-      "cover": "/blog/gitlab-ai-context-prompt-injection/cover.webp",
-      "coverAlt": "Title card: GitLab hid instructions for your AI agent. A hidden GitLab AI Context block on work item pages since version 19.2.",
-      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7537373476723204096/"
-    },
-    {
-      "kind": "article",
-      "date": "2026-12-11",
-      "title": "orjson vulnerabilities: unpatched flaws in Python's fast JSON library",
-      "description": "What if a signed, non-admin token came out of your JSON parser as admin: true? orjson's unpatched flaws do that. How to check and migrate off it today.",
-      "href": "/blog/orjson-unpatched-vulnerabilities",
-      "cover": "/blog/orjson-unpatched-vulnerabilities/cover.webp",
-      "coverAlt": "Title card: your JSON parser could make a user admin. Unpatched orjson flaws, versions 3.10.6 to 3.13.0, no upstream fix.",
-      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7537011091542028288/"
     }
   ]
 }
