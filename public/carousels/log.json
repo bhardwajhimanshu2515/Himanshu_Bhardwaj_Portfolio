@@ -255,5 +255,18 @@
       "https://hol.org/blog/ai-hulud-agent-worm",
       "https://www.cryptika.com/ai-hulud-malware-targets-claude-gemini-and-cursor-through-400-github-repositories/"
     ]
+  },
+  {
+    "date": "2026-12-16",
+    "slug": "serdia-updater-supply-chain",
+    "title": "The official updater installed the malware",
+    "file": "2026-12-16-serdia-updater-supply-chain.pdf",
+    "topic_summary": "Microsoft Security (14 Dec 2026): supply-chain attack on the updater for DEUTZ SerDia engine-diagnostic software. The hosting service behind the update channel (deutz-diagnose.de) was breached and from 2 Dec 2026 the official updater delivered a VBS/PowerShell credential stealer (zz9911) to 1,000+ devices across hundreds of enterprises; 7 script versions (v8-v14) in 1h43m on 3 Dec. Microsoft assesses an agentic offensive framework was used, potentially ARTEX-derived, with lower confidence in the specific framework. Developer angle: sign updates off-server, verify in the client.",
+    "sources": [
+      "https://www.microsoft.com/en-us/security/blog/2026/12/14/agentic-offensive-framework-used-software-supply-chain-attack-affecting-hundreds/",
+      "https://www.bleepingcomputer.com/news/security/ai-powered-attack-hijacked-deutz-serdia-updates-to-push-infostealer/",
+      "https://breachnews.com/cyber-attacks/deutz-serdia-updater-supply-chain-attack-credential-stealer/",
+      "https://www.techzine.eu/news/security/146590/agents-compromise-global-ot-security-through-serdia-updates/"
+    ]
   }
 ]
