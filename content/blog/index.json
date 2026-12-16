@@ -1,6 +1,16 @@
 {
-  "total": 20,
+  "total": 21,
   "latest": [
+    {
+      "kind": "article",
+      "date": "2026-12-16",
+      "title": "DEUTZ SerDia updater attack: when the official update is the malware",
+      "description": "What if your update server was breached tonight? See what the DEUTZ SerDia updater attack did, how to check PCs and how to secure your own updater.",
+      "href": "/blog/deutz-serdia-updater-supply-chain-attack",
+      "cover": "/blog/deutz-serdia-updater-supply-chain-attack/cover.webp",
+      "coverAlt": "Title card: the official updater installed the malware. The DEUTZ SerDia update channel reached more than a thousand devices.",
+      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7538823031024992257/"
+    },
     {
       "kind": "article",
       "date": "2026-12-15",
@@ -20,16 +30,6 @@
       "cover": null,
       "coverAlt": "",
       "linkedin": null
-    },
-    {
-      "kind": "article",
-      "date": "2026-12-13",
-      "title": "glibc CVE-2026-136270: the 26-year-old OUTPUT_CHARSET bug that can give root",
-      "description": "Can one environment variable turn a normal Linux user into root? glibc CVE-2026-136270 allowed it since 2000. Who is affected and how to patch today.",
-      "href": "/blog/glibc-output-charset-root-bug",
-      "cover": "/blog/glibc-output-charset-root-bug/cover.webp",
-      "coverAlt": "Title card: a 26-year-old glibc bug can hand out root. CVE-2026-136270, CVSS 7.8, glibc 2.2 to 2.44, fixed in 2.45.",
-      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7537735870544715776/"
     }
   ]
 }

@@ -1,0 +1,131 @@
+{
+  "slug": "deutz-serdia-updater-supply-chain-attack",
+  "date": "2026-12-16",
+  "title": "DEUTZ SerDia updater attack: when the official update is the malware",
+  "seoTitle": "DEUTZ SerDia Updater Attack: Lessons for App Developers",
+  "description": "What if your update server was breached tonight? See what the DEUTZ SerDia updater attack did, how to check PCs and how to secure your own updater.",
+  "tags": [
+    "DEUTZ SerDia",
+    "Supply-chain security",
+    "Auto-update security",
+    "Code signing"
+  ],
+  "carousel": "2026-12-16-serdia-updater-supply-chain.pdf",
+  "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7538823031024992257/",
+  "cover": {
+    "src": "/blog/deutz-serdia-updater-supply-chain-attack/cover.webp",
+    "og": "/blog/deutz-serdia-updater-supply-chain-attack/cover.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Title card: the official updater installed the malware. The DEUTZ SerDia update channel reached more than a thousand devices.",
+    "caption": "Microsoft published its analysis of the SerDia attack on 14 December 2026."
+  },
+  "intro": [
+    "If someone broke into your update server tonight, would your app notice, or would it install whatever it found there? The **DEUTZ SerDia updater attack** is what the second answer looks like. Users did nothing wrong. They had the real software, and its real updater brought in a credential stealer.",
+    "SerDia is the engine-diagnostic software from German manufacturer DEUTZ. Microsoft published its analysis on 14 December 2026. I am using its findings as reported by [Security Affairs](https://securityaffairs.com/205569/ai/ai-assisted-supply-chain-attack-hits-hundreds-of-organizations-through-deutz-software.html) and [GBHackers](https://gbhackers.com/software-updater-hijacked/), along with [Blackpoint Cyber's own malware analysis](https://blackpointcyber.com/blog/zzstealer-abusing-the-software-supply-chain-for-credential-theft/) from 7 December."
+  ],
+  "sections": [
+    {
+      "h": "What happened in the DEUTZ SerDia updater attack?",
+      "ps": [
+        "Attackers breached the hosting service behind SerDia's update channel, `deutz-diagnose.de`. The first beacons, launched through the legitimate `DeutzUpdateTool.exe`, appeared at 19:00 UTC on 2 December. Wider distribution began at 01:00 UTC the next day. More than a thousand devices across hundreds of organizations were affected. The main deutz.com site showed no sign of compromise.",
+        "According to Blackpoint, DEUTZ said on 3 December that an external provider runs the update tool, that the malware source was disabled and that further distribution was stopped. How the attackers got into the hosting service has not been explained in anything I read. GBHackers adds that Microsoft could not confirm the update script itself was altered, so the update path is the likely route rather than a proven one."
+      ],
+      "image": {
+        "src": "/blog/deutz-serdia-updater-supply-chain-attack/fig-1.webp",
+        "width": 1200,
+        "height": 675,
+        "alt": "Flow diagram in four steps: the update host is breached, the real updater fetches malicious files, the scripts run at the next sign-in, and they collect credentials for upload",
+        "caption": "Every step up to the sign-in used something the machine already trusted."
+      }
+    },
+    {
+      "h": "What did the SerDia malware look for?",
+      "ps": [
+        "The updater dropped scripts, a shortcut and helper DLLs into the all-users Startup folder, so they ran at the next sign-in. SerDia is industrial software, but the shopping list reads like a developer's laptop:"
+      ],
+      "bullets": [
+        "**Developer secrets:** SSH keys, Git and AWS credentials, and npm, Docker and Kubernetes config.",
+        "**Browser data:** saved logins, cookies and encryption keys.",
+        "**Remote access:** PuTTY, WinSCP, TeamViewer and VPN settings."
+      ]
+    },
+    {
+      "h": "Was the SerDia attack run by AI?",
+      "ps": [
+        "Partly, in Microsoft's assessment. It says an agentic offensive framework automated at least part of the operation, potentially one derived from ARTEX, a multi-agent penetration-testing tool. Its confidence in naming that specific framework is lower.",
+        "One clue is speed: seven versions of the collection script, v8 to v14, landed within 1 hour and 43 minutes on 3 December. Microsoft also warns that quick iterations and naming patterns do not prove an agent was in charge. I would hold on to that caveat, because \"AI-powered attack\" makes a better headline than the evidence supports. The defence is the same either way."
+      ]
+    },
+    {
+      "h": "How to check a PC for the SerDia malware",
+      "ps": [
+        "If you run SerDia, start with the places named in the reports. The PowerShell commands below only list files. Run them as administrator:"
+      ],
+      "code": "Get-ChildItem 'C:\\ProgramData\\zz9911probe' -Force -ErrorAction SilentlyContinue\nGet-ChildItem \"$env:ProgramData\\Microsoft\\Windows\\Start Menu\\Programs\\StartUp\" -Force\nGet-ChildItem \"$env:WINDIR\\SysWOW64\\GroupPolicy\" -Recurse -Force -ErrorAction SilentlyContinue",
+      "bullets": [
+        "**What to look for:** a `zz9911probe` folder, or names starting with `zz9911` or `zzd`. An empty result does not prove the machine is clean.",
+        "**Network logs:** POST requests to `/zz9911b/c.php` on `deutz-diagnose.de`. Real updates used the same domain, so a connection alone proves nothing.",
+        "**If you find something:** isolate the machine, then rotate credentials from a clean device. [Techzine](https://www.techzine.eu/news/security/146590/agents-compromise-global-ot-security-through-serdia-updates/) notes that reinstalling SerDia does not remove the planted files. Blackpoint recommends reimaging or restoring from a verified backup.",
+        "**Updater:** keep it blocked until DEUTZ publishes verified recovery guidance."
+      ]
+    },
+    {
+      "h": "How to secure your own app's auto-updater",
+      "ps": [
+        "None of the sources says whether SerDia's updates were signed, so this is my advice, not a finding about DEUTZ. HTTPS proves which server you reached. It does not prove that the server is still yours. A checksum stored beside the download has the same weakness, because whoever replaces the file can replace the hash."
+      ],
+      "bullets": [
+        "**Sign away from the server.** The private key should never sit on the update host. Ship the public key inside the app.",
+        "**Verify before anything runs.** [Tauri's updater](https://v2.tauri.app/plugin/updater/) requires a signature and the check cannot be disabled. In [electron-builder](https://www.electron.build/v26/docs/win), `verifyUpdateCodeSignature` is a Windows option that defaults to `true`. Search your config to make sure nobody turned it off.",
+        "**Refuse old versions.** A valid signature on an outdated, vulnerable build is still valid. [The Update Framework](https://theupdateframework.io/security/) calls this a rollback attack, and also covers servers that quietly stop offering new files.",
+        "**Plan for a lost or stolen key.** Tauri warns that without the private key you cannot update apps already installed. Decide on backup and rotation before you need them."
+      ],
+      "image": {
+        "src": "/blog/deutz-serdia-updater-supply-chain-attack/fig-2.webp",
+        "width": 1200,
+        "height": 675,
+        "alt": "Checklist for a safer auto-updater: sign away from the update server, verify in the client before running, refuse older versions, and plan for key loss or theft",
+        "caption": "My checklist for any app that updates itself."
+      }
+    },
+    {
+      "h": "What signing will not fix, and what to watch next",
+      "ps": [
+        "Signing protects you when the download host is breached. It does not help if the attacker reaches the machine that signs, which is why [a hijacked build agent](/blog/teamcity-build-agent-hijack) worries me more than a hijacked file server. Keep signing in a separate, locked-down step.",
+        "I am watching for two things: DEUTZ's guidance on restoring updates, and an explanation of how the provider was breached. The upload step is also still open. Security Affairs says Microsoft marks it as configured but not confirmed, while Blackpoint quotes DEUTZ describing a server the malware had sent data to. If you were affected, assume the credentials are gone."
+      ]
+    }
+  ],
+  "takeaway": "We teach people to download only from the official source and to keep software updated. Both were good advice here, and neither helped. That puts the responsibility on those of us who ship the updater. If you maintain one, try this today: swap the file on a test server for an unsigned build and see whether your app installs it. If it does, your users' security is only as good as your hosting password.",
+  "sources": [
+    {
+      "name": "Blackpoint Cyber: ZZStealer, abusing the software supply chain for credential theft",
+      "url": "https://blackpointcyber.com/blog/zzstealer-abusing-the-software-supply-chain-for-credential-theft/"
+    },
+    {
+      "name": "Security Affairs: AI-assisted supply chain attack hits hundreds of organizations through DEUTZ software",
+      "url": "https://securityaffairs.com/205569/ai/ai-assisted-supply-chain-attack-hits-hundreds-of-organizations-through-deutz-software.html"
+    },
+    {
+      "name": "GBHackers: software updater hijacked in AI-assisted credential theft",
+      "url": "https://gbhackers.com/software-updater-hijacked/"
+    },
+    {
+      "name": "Techzine Global: agents compromise global OT security through SerDia updates",
+      "url": "https://www.techzine.eu/news/security/146590/agents-compromise-global-ot-security-through-serdia-updates/"
+    },
+    {
+      "name": "Tauri docs: updater plugin and signing updates",
+      "url": "https://v2.tauri.app/plugin/updater/"
+    },
+    {
+      "name": "electron-builder v26 docs: Windows options",
+      "url": "https://www.electron.build/v26/docs/win"
+    },
+    {
+      "name": "The Update Framework: security, attacks and weaknesses",
+      "url": "https://theupdateframework.io/security/"
+    }
+  ]
+}
