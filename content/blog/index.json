@@ -1,6 +1,16 @@
 {
-  "total": 21,
+  "total": 22,
   "latest": [
+    {
+      "kind": "article",
+      "date": "2026-12-17",
+      "title": "Dirty Wrap (CVE-2026-145930): how a read-only file becomes a root shell",
+      "description": "What if read access to a file was enough to become root? Dirty Wrap (CVE-2026-145930) does that on Linux. See who is exposed and how to patch or block it.",
+      "href": "/blog/dirty-wrap-linux-ktls-root",
+      "cover": "/blog/dirty-wrap-linux-ktls-root/cover.webp",
+      "coverAlt": "Title card: read-only file, root shell. Dirty Wrap, CVE-2026-145930, affects Linux kernels from 4.20 until the December 2026 fixes.",
+      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7539185415891718144/"
+    },
     {
       "kind": "article",
       "date": "2026-12-16",
@@ -20,16 +30,6 @@
       "cover": "/blog/ai-hulud-ai-agent-config-worm/cover.webp",
       "coverAlt": "Title card: this worm hides in your AI agent config. AI Hulud planted files in 345 GitHub repositories in 44 minutes.",
       "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7538460643276791808/"
-    },
-    {
-      "kind": "carousel",
-      "date": "2026-12-14",
-      "title": "Your Vite dev server is now a live target",
-      "description": "",
-      "href": "/carousels/2026-12-14-vite-dev-server-rce-exploited.pdf",
-      "cover": null,
-      "coverAlt": "",
-      "linkedin": null
     }
   ]
 }

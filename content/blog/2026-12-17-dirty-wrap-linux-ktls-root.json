@@ -1,0 +1,128 @@
+{
+  "slug": "dirty-wrap-linux-ktls-root",
+  "date": "2026-12-17",
+  "title": "Dirty Wrap (CVE-2026-145930): how a read-only file becomes a root shell",
+  "seoTitle": "Dirty Wrap CVE-2026-145930: Check and Patch Linux kTLS",
+  "description": "What if read access to a file was enough to become root? Dirty Wrap (CVE-2026-145930) does that on Linux. See who is exposed and how to patch or block it.",
+  "tags": [
+    "Linux kernel",
+    "kTLS",
+    "Privilege escalation",
+    "Container security"
+  ],
+  "carousel": "2026-12-17-dirty-wrap-linux-root.pdf",
+  "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7539185415891718144/",
+  "cover": {
+    "src": "/blog/dirty-wrap-linux-ktls-root/cover.webp",
+    "og": "/blog/dirty-wrap-linux-ktls-root/cover.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Title card: read-only file, root shell. Dirty Wrap, CVE-2026-145930, affects Linux kernels from 4.20 until the December 2026 fixes.",
+    "caption": "Dirty Wrap turns read access to a file into a write to the kernel's cached copy of it."
+  },
+  "intro": [
+    "When you give someone read-only access to a file, what do you think they can do to it? Read it, and nothing else. **Dirty Wrap**, CVE-2026-145930, breaks that promise: on Linux kernels going back to 4.20, an ordinary local user can change the kernel's cached copy of a file they may only read, and use that to become root.",
+    "Juan Agustin Niccolini disclosed it on oss-security on 16 December 2026, with a public exploit. Fixed stable kernels were already out two days earlier, and I found no report of attacks. But distributions are at different stages, so the useful question is what your own machines are running."
+  ],
+  "sections": [
+    {
+      "h": "What is the Dirty Wrap vulnerability?",
+      "ps": [
+        "Dirty Wrap is a local privilege escalation bug in kTLS, the part of the kernel that handles TLS records for a socket. The [disclosure](https://seclists.org/oss-sec/2026/q4/1214) says it works by \"overwriting the page cache of any file they can only read\".",
+        "The page cache is the in-memory copy of a file that the kernel serves to every program. Change the cached copy of a setuid program such as `/bin/su`, and the next person to run it runs the attacker's bytes as root. Nothing on disk changes. A reboot, or dropping the page cache, brings the original back, so a disk-only integrity check is the wrong place to look.",
+        "Red Hat and SUSE both rate it Important with a score of 7.8, [according to BreachNews](https://breachnews.com/research/dirty-wrap-cve-2026-145930-linux-ktls-local-root/). The attacker needs to run code on the machine first; this is not a remote bug."
+      ]
+    },
+    {
+      "h": "How does the kTLS bug work?",
+      "ps": [
+        "A program can fill one TLS record in two ways: `send()` copies bytes in, and `splice()` attaches a file's cached pages directly, without copying. The pieces sit in a ring buffer, and a cursor tells the kernel where the next copied bytes should go.",
+        "After a `splice()`, that cursor points at the next empty slot. That is fine if the following `send()` adds a new slot. But the kernel can also grow the last slot when the memory happens to be contiguous. Then the cursor points at a slot nobody filled, the copy wraps around the ring, and the bytes land in the first entry, which can be the spliced file's own page.",
+        "The fix is titled \"tls: set the copy cursor before cloning plaintext\", and it does just that: `send()` now sets the cursor itself instead of trusting whatever ran before it. On mainline 6.5 and later the exploit is deterministic. Older kernels need a short race."
+      ],
+      "image": {
+        "src": "/blog/dirty-wrap-linux-ktls-root/fig-1.webp",
+        "width": 1200,
+        "height": 675,
+        "alt": "Flow diagram in four steps: splice attaches a read-only file's cached page to a TLS record, the cursor is left on an empty slot, send copies bytes and wraps around the ring, and the bytes land in the cached file page",
+        "caption": "The write goes to the right ring buffer but the wrong page, because send() trusted a stale cursor."
+      }
+    },
+    {
+      "h": "Which Linux distributions and containers are affected?",
+      "ps": [
+        "The bug arrived in Linux 4.20 in December 2018. The researcher reports root on Ubuntu, Debian, RHEL, SUSE, Fedora and Amazon Linux. Do not rely on the version number alone: RHEL 8.10 runs a 4.18-based kernel and is still affected, because the code was backported.",
+        "I would patch in this order:"
+      ],
+      "bullets": [
+        "**Container hosts.** A default Docker container, with no mounts or extra capabilities, reached host root on Ubuntu 22.04 and 24.04. The host must already have the `tls` module loaded, since a default container cannot load it. Those Ubuntu releases can load it on their own at boot or login.",
+        "**CI runners** that execute code from pull requests.",
+        "**Shared servers** where several people have shell accounts.",
+        "**Single-purpose servers** where nobody else runs code. Still patch, but a foothold has to come first."
+      ]
+    },
+    {
+      "h": "How do I check and patch CVE-2026-145930?",
+      "ps": [
+        "The fixed upstream kernels are **6.1.195**, **6.6.165**, **6.12.122**, **6.18.68**, **7.3.9** and mainline **7.4-rc6**. If you run a distribution kernel, compare your package with your vendor's tracker instead. What I could confirm:"
+      ],
+      "bullets": [
+        "**Debian:** fixed in the security repositories, `6.12.122-1` for trixie and `6.1.195-1` for bookworm (DLA-4991-1), and `7.3.9-1` in sid. The [Debian tracker](https://security-tracker.debian.org/tracker/CVE-2026-145930) still lists forky as vulnerable.",
+        "**Red Hat:** BreachNews reported RHEL 8, 9 and 10 as affected on 16 December, with no advisories attached yet.",
+        "**Ubuntu:** listed as \"Needs evaluation\" in the same report.",
+        "**SUSE:** listed as pending in the same report."
+      ],
+      "code": "uname -r                     # the kernel you are running now\nlsmod | grep -w tls          # is the tls module loaded?\n\n# Debian, with the security repository enabled\nsudo apt update && sudo apt full-upgrade\nsudo reboot                  # the fix only applies after a reboot"
+    },
+    {
+      "h": "Dirty Wrap mitigation: blocking the tls module",
+      "ps": [
+        "If your fix is not out yet, the suggested workaround is to stop the `tls` module from loading. A plain `blacklist` line is not enough, because the `bonding` driver pulls `tls` in as a dependency.",
+        "Read this before you paste it. The commands also remove `bonding`, so **do not run them on a server whose network uses bonded interfaces**. A reply on the oss-security list adds that `mlx5`, the Mellanox network driver, needs `tls` too. Programs that use kernel TLS lose it, while ordinary HTTPS in userspace keeps working. If you depend on any of these, go for the kernel update instead."
+      ],
+      "code": "echo \"install tls /bin/false\" | sudo tee /etc/modprobe.d/dirtywrap.conf\nsudo modprobe -r bonding tls\nlsmod | grep -w tls          # should print nothing",
+      "image": {
+        "src": "/blog/dirty-wrap-linux-ktls-root/fig-2.webp",
+        "width": 1200,
+        "height": 675,
+        "alt": "Checklist: install the fixed kernel and reboot, patch container hosts and CI runners first, block the tls module only if you cannot patch, and check for bonding and mlx5 before blocking",
+        "caption": "Patch first. Block the module only where you have checked what depends on it."
+      }
+    },
+    {
+      "h": "What should developers watch next?",
+      "ps": [
+        "Watch for the Red Hat, Ubuntu and SUSE kernel updates, and remove the workaround file once you have rebooted into a fixed kernel, or you will be puzzled by missing kTLS a year from now.",
+        "The code lesson is about hidden state. The [CVE text](https://radar.offseq.com/threat/cve-2026-145930-tls-set-the-copy-cursor-before-cloning-plaintext-in-linux-kernel-985117151c5fe3d0) explains that an earlier fix left the cursor in a position that was only safe if the next step added a new slot. Both pieces looked reasonable alone. If your function depends on a position someone else set, set it yourself or check it.",
+        "It has been a busy month for local Linux bugs. The same researcher reported the [Linux TCP port hijack](/blog/linux-tcp-port-hijack), and the [glibc OUTPUT_CHARSET bug](/blog/glibc-output-charset-root-bug) also ends in root. One kernel update and one glibc update, with a single reboot, can cover all three where your distribution has shipped them."
+      ]
+    }
+  ],
+  "takeaway": "Dirty Wrap needs a local foothold, but containers and CI jobs hand out footholds all day. Check which kernel you are actually running, update container hosts and CI runners first, and reboot. Block the tls module only where a fix is missing and nothing depends on it. Read-only should mean read-only again after that.",
+  "sources": [
+    {
+      "name": "oss-sec: CVE-2026-145930 \"Dirty Wrap\" disclosure and replies (archive listing)",
+      "url": "https://seclists.org/oss-sec/2026/q4/1214"
+    },
+    {
+      "name": "Debian security tracker: CVE-2026-145930",
+      "url": "https://security-tracker.debian.org/tracker/CVE-2026-145930"
+    },
+    {
+      "name": "OffSeq Threat Radar: CVE-2026-145930, kernel.org CVE record text",
+      "url": "https://radar.offseq.com/threat/cve-2026-145930-tls-set-the-copy-cursor-before-cloning-plaintext-in-linux-kernel-985117151c5fe3d0"
+    },
+    {
+      "name": "BreachNews: Dirty Wrap, Linux kTLS local root flaw",
+      "url": "https://breachnews.com/research/dirty-wrap-cve-2026-145930-linux-ktls-local-root/"
+    },
+    {
+      "name": "Threat Landscape: CVE-2026-145930, Dirty Wrap Linux kTLS root exploit",
+      "url": "https://threatlandscape.io/blog/dirty-wrap-cve-2026-145930-linux-ktls-privilege-escalation"
+    },
+    {
+      "name": "Security Online: Linux Dirty Wrap LPE, PoC published",
+      "url": "https://securityonline.info/linux-dirty-wrap-cve-2026-145930-poc/"
+    }
+  ]
+}
