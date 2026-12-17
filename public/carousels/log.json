@@ -268,5 +268,18 @@
       "https://breachnews.com/cyber-attacks/deutz-serdia-updater-supply-chain-attack-credential-stealer/",
       "https://www.techzine.eu/news/security/146590/agents-compromise-global-ot-security-through-serdia-updates/"
     ]
+  },
+  {
+    "date": "2026-12-17",
+    "slug": "dirty-wrap-linux-root",
+    "title": "Read-only file. Root shell.",
+    "file": "2026-12-17-dirty-wrap-linux-root.pdf",
+    "topic_summary": "Linux kernel 'Dirty Wrap' CVE-2026-145930 (disclosed 16 Dec 2026 on oss-security by Juan Agustin Niccolini, Red Hat 7.8 Important): a kTLS send()/splice() ring-buffer cursor bug lets an unprivileged local user overwrite the page cache of read-only files and become root; affects mainline 4.20 to 7.4-rc5, root shown on Ubuntu, Debian, RHEL, SUSE, Fedora and Amazon Linux; default Docker container to host root on Ubuntu 22.04/24.04 when the host has tls loaded. Fixed in 7.4-rc6 and stable 6.1.195, 6.6.165, 6.12.122, 6.18.68, 7.3.9. Public PoC; no attacks reported.",
+    "sources": [
+      "https://www.openwall.com/lists/oss-security/2026/12/16/3",
+      "https://agus.red/DirtyWrap",
+      "https://thehackernews.com/2026/12/new-linux-dirty-wrap-exploit-lets.html",
+      "https://breachnews.com/research/dirty-wrap-cve-2026-145930-linux-ktls-local-root/"
+    ]
   }
 ]
