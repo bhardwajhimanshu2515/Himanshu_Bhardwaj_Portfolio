@@ -281,5 +281,18 @@
       "https://thehackernews.com/2026/12/new-linux-dirty-wrap-exploit-lets.html",
       "https://breachnews.com/research/dirty-wrap-cve-2026-145930-linux-ktls-local-root/"
     ]
+  },
+  {
+    "date": "2026-12-18",
+    "slug": "php-december-security-release",
+    "title": "15 PHP fixes. 5 critical.",
+    "file": "2026-12-18-php-december-security-release.pdf",
+    "topic_summary": "PHP security release of 17 Dec 2026 (8.2.37, 8.3.38, 8.4.29, 8.5.14, 8.6.1): 15 advisories, 5 critical (CVSS 9.2-9.3) in Apache mod_php, mysqlnd gb18030 escaping, escapeshellcmd multibyte locales and OPcache JIT; config-dependent, no attacks reported at release; PHP 8.2 security support ends 31 Dec 2026.",
+    "sources": [
+      "https://cycode.com/blog/php-security-release-december-2026/",
+      "https://equixly.com/blog/2026/12/17/php-december-2026-security-update-15-vulnerabilities-five-critical/",
+      "https://mysites.guru/blog/php-17-december-2026-security-releases-joomla-wordpress/",
+      "https://www.aikido.dev/blog/php-security-release-17-december-2026"
+    ]
   }
 ]
