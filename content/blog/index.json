@@ -1,6 +1,16 @@
 {
-  "total": 22,
+  "total": 23,
   "latest": [
+    {
+      "kind": "article",
+      "date": "2026-12-18",
+      "title": "PHP security release, December 2026: 15 fixes, 5 critical, and who is exposed",
+      "description": "Is your PHP server one of the setups these 5 critical bugs need? See what the 17 December PHP security release fixes, who is exposed and what to change.",
+      "href": "/blog/php-security-release-december-2026",
+      "cover": "/blog/php-security-release-december-2026/cover.webp",
+      "coverAlt": "Title card: PHP security release, 17 December 2026. 15 fixes, 5 critical, in PHP 8.2.37, 8.3.38, 8.4.29, 8.5.14 and 8.6.1.",
+      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7539547813332930560/"
+    },
     {
       "kind": "article",
       "date": "2026-12-17",
@@ -20,16 +30,6 @@
       "cover": "/blog/deutz-serdia-updater-supply-chain-attack/cover.webp",
       "coverAlt": "Title card: the official updater installed the malware. The DEUTZ SerDia update channel reached more than a thousand devices.",
       "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7538823031024992257/"
-    },
-    {
-      "kind": "article",
-      "date": "2026-12-15",
-      "title": "AI Hulud: the worm hiding in your AI coding agent's config files",
-      "description": "When did you last read a repo's .claude folder before clicking trust? The AI Hulud worm counts on never. How it works, how to check a clone, what to fix.",
-      "href": "/blog/ai-hulud-ai-agent-config-worm",
-      "cover": "/blog/ai-hulud-ai-agent-config-worm/cover.webp",
-      "coverAlt": "Title card: this worm hides in your AI agent config. AI Hulud planted files in 345 GitHub repositories in 44 minutes.",
-      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7538460643276791808/"
     }
   ]
 }

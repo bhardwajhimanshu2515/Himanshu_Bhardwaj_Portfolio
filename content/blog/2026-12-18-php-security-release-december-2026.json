@@ -1,0 +1,124 @@
+{
+  "slug": "php-security-release-december-2026",
+  "date": "2026-12-18",
+  "title": "PHP security release, December 2026: 15 fixes, 5 critical, and who is exposed",
+  "seoTitle": "PHP Security Release December 2026: 5 Critical Fixes",
+  "description": "Is your PHP server one of the setups these 5 critical bugs need? See what the 17 December PHP security release fixes, who is exposed and what to change.",
+  "tags": [
+    "PHP",
+    "Web security",
+    "SQL injection",
+    "Patch management"
+  ],
+  "carousel": "2026-12-18-php-december-security-release.pdf",
+  "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7539547813332930560/",
+  "cover": {
+    "src": "/blog/php-security-release-december-2026/cover.webp",
+    "og": "/blog/php-security-release-december-2026/cover.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Title card: PHP security release, 17 December 2026. 15 fixes, 5 critical, in PHP 8.2.37, 8.3.38, 8.4.29, 8.5.14 and 8.6.1.",
+    "caption": "Five of the fifteen fixes are critical, but each one needs a specific setup."
+  },
+  "intro": [
+    "Do you know, right now, whether your PHP runs as an Apache module or behind PHP-FPM? Or which character set your MySQL connection uses when nobody sets one? After the **PHP security release** of 17 December 2026, those two questions decide whether a critical bug applies to you.",
+    "PHP shipped 8.2.37, 8.3.38, 8.4.29, 8.5.14 and 8.6.1 with fixes for 15 security advisories. Five are rated critical. The PHP team said up front that the critical ones need a non-default configuration or an uncommon setup, and none of the advisories reports attacks. So this is not a panic patch, but it is a good week to check how your servers are actually configured."
+  ],
+  "sections": [
+    {
+      "h": "What does the December 2026 PHP security release fix?",
+      "ps": [
+        "The [php.net announcement](https://www.php.net/) lists five security releases, one per supported branch: **8.6.1**, **8.5.14**, **8.4.29**, **8.3.38** and **8.2.37**. Every fix applies to all five branches. The [8.4.29 changelog](https://raw.githubusercontent.com/php/php-src/php-8.4.29/NEWS) names each advisory, and the breakdown is five critical, three high and seven medium.",
+        "The high and medium ones are mostly crashes and denial of service: SOAP WSDL schemas that recurse without a limit, an unbounded loop in `DateTimeZone::getTransitions()`, temporary files from aborted requests filling the disk, and an XSS in the PHP-FPM sample status page. They matter less individually, but the upgrade picks them all up together."
+      ]
+    },
+    {
+      "h": "Which PHP setups are exposed to the five critical bugs?",
+      "ps": [
+        "Each critical bug needs a specific condition. If none of these match your servers, the critical five do not apply, though you should still upgrade:"
+      ],
+      "bullets": [
+        "**CVE-2026-151070 (9.3), MySQL driver.** Escaping misses an incomplete gb18030 character, which can lead to SQL injection. It needs a connection that uses **gb18030**, set by your app or inherited from the server default.",
+        "**CVE-2026-151113 (9.2), Apache module.** A use-after-free when Apache redirects inside a running PHP request, for example a PHP script used as `ErrorDocument 400`. **mod_php only.**",
+        "**CVE-2026-150630 (9.2), Apache module.** Memory corruption after a script included through `virtual()` or SSI is aborted. **mod_php only.**",
+        "**CVE-2026-128988 (9.2), shell escaping.** `escapeshellcmd()` or the fifth argument of `mail()` can miss a metacharacter under a GBK, GB18030, Big5 or Shift_JIS locale, leading to command injection.",
+        "**CVE-2026-150691 (9.2), OPcache JIT.** Stale pointers after a process dies mid-compilation. Only if you turned the JIT on, which is off by default."
+      ],
+      "image": {
+        "src": "/blog/php-security-release-december-2026/fig-1.webp",
+        "width": 1200,
+        "height": 675,
+        "alt": "List of the five critical PHP bugs and the setup each needs: gb18030 MySQL connection, mod_php error pages, mod_php with virtual() or SSI, legacy multibyte locale with shell escaping, and OPcache JIT turned on",
+        "caption": "Each critical bug needs a condition. Check your servers against this list."
+      }
+    },
+    {
+      "h": "Why prepared statements did not save you from CVE-2026-151070",
+      "ps": [
+        "This is the one I would read twice. Most of us were taught that prepared statements stop SQL injection. In PDO with MySQL, they are **emulated** by default: PDO escapes each value and builds the SQL string in PHP before sending it. [Aikido](https://www.aikido.dev/blog/php-security-release-17-december-2026) points out that a bug in that escaping code can therefore lead to SQL injection \"even in code that uses prepared statements\".",
+        "[mySites.guru](https://mysites.guru/blog/php-17-december-2026-security-releases-joomla-wordpress/) adds a useful detail: only the **connection** character set matters. A utf8mb4 connection is safe even if the tables store gb18030. Joomla and WordPress set utf8mb4 themselves, so the risky case is custom code that opens its own connection without choosing a charset. I would turn off emulation and set the charset in the DSN, even after upgrading:"
+      ],
+      "code": "$pdo = new PDO(\n    'mysql:host=localhost;dbname=app;charset=utf8mb4',\n    $user,\n    $password,\n    [PDO::ATTR_EMULATE_PREPARES => false]\n);"
+    },
+    {
+      "h": "Is PHP-FPM affected by the Apache module bugs?",
+      "ps": [
+        "No. Both Apache bugs live in the mod_php code, also called apache2handler, and PHP-FPM and PHP-CGI do not use it. mod_php is still common on shared hosting and in the official `php:*-apache` Docker images, so check before you assume.",
+        "CVE-2026-151113 is the more serious one. mySites.guru, summarising PHP's advisory, says it demonstrates command execution with no login on a server whose error page for status 400 is a local PHP script. Until you upgrade, using Apache's built-in error pages instead of PHP ones is a partial stopgap, and moving to PHP-FPM removes this code path entirely."
+      ]
+    },
+    {
+      "h": "How do I check my PHP version and patch?",
+      "ps": [
+        "Upgrading is the only complete fix. Distribution packages can carry the fix without changing the version number, so compare with your vendor's advisory too. On each host or image:"
+      ],
+      "code": "php -v                                      # need 8.2.37, 8.3.38, 8.4.29, 8.5.14 or 8.6.1\ndocker run --rm --entrypoint php <image> -v # for container images\nphp -i | grep opcache.jit                   # JIT settings (CLI view)\n# For the web server, check 'Server API' in a phpinfo() page:\n# apache2handler = mod_php, fpm-fcgi = PHP-FPM\n\n# Stopgap if the JIT is on and you cannot upgrade yet (php.ini)\nopcache.jit=disable",
+      "bullets": [
+        "**Restart after upgrading.** [Aikido](https://www.aikido.dev/blog/php-security-release-17-december-2026) reminds us that running PHP-FPM workers keep the old version until they restart. Rebuild any container image that bundles PHP.",
+        "**Search your code** for `escapeshellcmd()`, `mail()` calls with a fifth argument, and `virtual()`. [Cycode](https://cycode.com/blog/php-security-release-december-2026/) suggests a C or UTF-8 locale for PHP and the shell as a stopgap.",
+        "**Ask your host** which build it runs, and whether your sites use mod_php."
+      ],
+      "image": {
+        "src": "/blog/php-security-release-december-2026/fig-2.webp",
+        "width": 1200,
+        "height": 675,
+        "alt": "Four-step flow: check the PHP version with php -v, check whether PHP runs as mod_php or FPM and whether the JIT is on, upgrade to the fixed release, then restart PHP-FPM workers and rebuild container images",
+        "caption": "Check, upgrade, then restart. The old version stays loaded until the processes restart."
+      }
+    },
+    {
+      "h": "PHP 8.2 end of life and what to watch next",
+      "ps": [
+        "PHP 8.2 security support ends on **31 December 2026**, according to [php.net's supported versions page](https://www.php.net/supported-versions.php). So 8.2.37 is likely the last upstream fix for that branch, and the next critical release will not cover it. PHP 8.1 and older already get nothing. If you still run 8.2, plan the move to 8.3 or later now, not in January.",
+        "Charset handling keeps coming up. This release has two bugs where the escaping code and the other side disagree about multibyte characters, and the [glibc OUTPUT_CHARSET bug](/blog/glibc-output-charset-root-bug) last week was another character-set story. The habit I am keeping: set the charset explicitly, everywhere, and do not inherit a default you never chose."
+      ]
+    }
+  ],
+  "takeaway": "This PHP security release is less scary than five critical CVEs sound, because each one needs a setup you can check. Find out if you run mod_php, which charset your MySQL connections use, and whether the JIT is on. Then upgrade, restart and rebuild. And if you are on PHP 8.2, this is the push to move: after 31 December, the fixes stop.",
+  "sources": [
+    {
+      "name": "php.net: PHP 8.2.37, 8.3.38, 8.4.29, 8.5.14 and 8.6.1 released, and the 16 December pre-announcement",
+      "url": "https://www.php.net/"
+    },
+    {
+      "name": "php-src NEWS for PHP 8.4.29 (list of advisories fixed)",
+      "url": "https://raw.githubusercontent.com/php/php-src/php-8.4.29/NEWS"
+    },
+    {
+      "name": "php.net: Supported versions",
+      "url": "https://www.php.net/supported-versions.php"
+    },
+    {
+      "name": "Aikido: PHP critical security release, 17 December",
+      "url": "https://www.aikido.dev/blog/php-security-release-17-december-2026"
+    },
+    {
+      "name": "Cycode: PHP December 2026 security release, 5 critical flaws",
+      "url": "https://cycode.com/blog/php-security-release-december-2026/"
+    },
+    {
+      "name": "mySites.guru: PHP security release, 17 December 2026",
+      "url": "https://mysites.guru/blog/php-17-december-2026-security-releases-joomla-wordpress/"
+    }
+  ]
+}
