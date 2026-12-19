@@ -1,6 +1,16 @@
 {
-  "total": 23,
+  "total": 24,
   "latest": [
+    {
+      "kind": "article",
+      "date": "2026-12-19",
+      "title": "Redis CI breach: 27 commits in 15 minutes, and a signing key in reach",
+      "description": "Who can read your CI signing key right now? How the Redis CI breach reached its APT key, what was taken, and the commands to switch to the new Redis keys.",
+      "href": "/blog/redis-ci-signing-key-breach",
+      "cover": "/blog/redis-ci-signing-key-breach/cover.webp",
+      "coverAlt": "Title card: two GitHub accounts, 27 commits, 15 minutes. The Redis CI breach put a package signing key within reach.",
+      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7539910191727931392/"
+    },
     {
       "kind": "article",
       "date": "2026-12-18",
@@ -20,16 +30,6 @@
       "cover": "/blog/dirty-wrap-linux-ktls-root/cover.webp",
       "coverAlt": "Title card: read-only file, root shell. Dirty Wrap, CVE-2026-145930, affects Linux kernels from 4.20 until the December 2026 fixes.",
       "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7539185415891718144/"
-    },
-    {
-      "kind": "article",
-      "date": "2026-12-16",
-      "title": "DEUTZ SerDia updater attack: when the official update is the malware",
-      "description": "What if your update server was breached tonight? See what the DEUTZ SerDia updater attack did, how to check PCs and how to secure your own updater.",
-      "href": "/blog/deutz-serdia-updater-supply-chain-attack",
-      "cover": "/blog/deutz-serdia-updater-supply-chain-attack/cover.webp",
-      "coverAlt": "Title card: the official updater installed the malware. The DEUTZ SerDia update channel reached more than a thousand devices.",
-      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7538823031024992257/"
     }
   ]
 }

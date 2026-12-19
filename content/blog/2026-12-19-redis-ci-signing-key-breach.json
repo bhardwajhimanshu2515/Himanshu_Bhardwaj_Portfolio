@@ -1,0 +1,125 @@
+{
+  "slug": "redis-ci-signing-key-breach",
+  "date": "2026-12-19",
+  "title": "Redis CI breach: 27 commits in 15 minutes, and a signing key in reach",
+  "seoTitle": "Redis CI Breach: Signing Key Rotation and What to Do Now",
+  "description": "Who can read your CI signing key right now? How the Redis CI breach reached its APT key, what was taken, and the commands to switch to the new Redis keys.",
+  "tags": [
+    "Redis",
+    "CI/CD security",
+    "GitHub Actions",
+    "Package signing",
+    "Supply-chain security"
+  ],
+  "carousel": "2026-12-19-redis-ci-signing-key-breach.pdf",
+  "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7539910191727931392/",
+  "cover": {
+    "src": "/blog/redis-ci-signing-key-breach/cover.webp",
+    "og": "/blog/redis-ci-signing-key-breach/cover.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Title card: two GitHub accounts, 27 commits, 15 minutes. The Redis CI breach put a package signing key within reach.",
+    "caption": "Redis disclosed the incident on 16 December 2026 and finished its release review on 17 December."
+  },
+  "intro": [
+    "Quick question: which of your CI jobs can read your package signing key, and who has to approve them first? If you had to go and check, you are where Redis was on 14 December. In the **Redis CI breach**, an attacker used two engineers' GitHub access to push secret-dumping workflows, and one of the environments it named held the key that signs Redis's Linux packages.",
+    "Redis says no software was modified and it found no misuse of the key, but it has replaced the key anyway. If you install Redis from packages.redis.io, you have one job to do. Here is what happened, based on [Redis's own incident post](https://redis.io/blog/security-incident-redis-development-systems-122026/) and the detailed timeline from [StepSecurity](https://www.stepsecurity.io/blog/redis-ci-account-compromise-timeline)."
+  ],
+  "sections": [
+    {
+      "h": "What happened in the Redis CI breach?",
+      "ps": [
+        "On 13 December the attacker got into a service Redis uses to manage software test results, then used a compromised access key to read stored credentials. Redis has not said how that first foothold was gained.",
+        "On 14 December, compromised GitHub tokens came into play. StepSecurity counts 27 commits from one engineer's account across nine repositories between 18:45 and 19:00 UTC: one `echo hi` probe and 26 workflows that dumped `toJSON(secrets)`. Nine printed the secrets as hex into the job log, which slips past GitHub's exact-match masking. The other 17 tried to write them to short-lived branches through the contents API. A second account created and deleted the same branch in the Terraform provider repo and pushed a tag that started a release.",
+        "Redis revoked the tokens the same day and, by 15 December, had disabled Actions across 208 repositories."
+      ],
+      "image": {
+        "src": "/blog/redis-ci-signing-key-breach/fig-1.webp",
+        "width": 1200,
+        "height": 675,
+        "alt": "Flow diagram in four steps: test-results service accessed on 13 December, credentials read with a stolen key, two GitHub accounts push 27 workflow commits on 14 December, secrets dumped into job logs and branches",
+        "caption": "The whole push phase took about 15 minutes."
+      }
+    },
+    {
+      "h": "Was the Redis signing key stolen?",
+      "ps": [
+        "Nobody can say for certain. The APT signing key lived in the `Build` environment of the memtier_benchmark repo, which had no branch rule and no required reviewers, according to StepSecurity and the [Cloud Security Alliance](https://labs.cloudsecurityalliance.org/research/csa-research-note-redis-ci-signing-key-exposure-20261216-csa/). Two of the attacker's payloads named that environment. In vector-db-benchmark, the `build` environment's only reviewer was one of the compromised accounts, with self-review allowed.",
+        "StepSecurity found no sign the key was misused, and Redis calls the rotation a precaution. Whether a copy left the runner is unknown, so treating the old key as burned is the right call."
+      ]
+    },
+    {
+      "h": "What data did the attacker take from Redis?",
+      "ps": [
+        "Redis says the attacker copied 8.4 MB of backup data from 26 entry-level databases bought through third-party services, and that the exposure does not reach any other tier. It disabled the access key used and contacted all 26 owners.",
+        "On the software side, Redis's review, completed on 17 December, says nothing was modified, replaced or published. That covers open-source packages, Redis Software, Redis Cloud, modules, container images, client libraries and the Terraform provider. Provider v2.21.0, released during the attack window, was rebuilt byte-for-byte and matched its signed checksums."
+      ]
+    },
+    {
+      "h": "How to replace the old Redis GPG key",
+      "ps": [
+        "If you only use Docker Hub images or Redis Cloud, Redis says you need to do nothing. If you install from packages.redis.io, the old key (`5F4349D6BF53AA0C`) is revoked and there are now separate APT and RPM keys, signed in AWS KMS so the private keys stay out of GitHub Actions. From the [APT install docs](https://redis.io/docs/latest/operate/oss_and_stack/install/install-stack/apt/), on Debian or Ubuntu:"
+      ],
+      "code": "# remove the keyring file that holds the old key, then:\ncurl -fsSL https://packages.redis.io/keys/deb | sudo gpg --dearmor --yes -o /usr/share/keyrings/redis-archive-keyring.gpg\ngpg --show-keys /usr/share/keyrings/redis-archive-keyring.gpg\n# expect 7D18B3118601AE8E7164060C1DAFBC586C45B649",
+      "bullets": [
+        "**Old apt-key setups:** if the key sits in `/etc/apt/trusted.gpg`, run `sudo apt-key del 5F4349D6BF53AA0C`.",
+        "**RPM (Rocky, Alma):** per the [RPM docs](https://redis.io/docs/latest/operate/oss_and_stack/install/install-stack/rpm/), run `sudo rpm -e gpg-pubkey-bf53aa0c`, import `https://packages.redis.io/keys/rpm`, check for `5DAA5A7FCE7450B903D32E3729433865E9392AB4`, and point `gpgkey=` in the repo file at that URL.",
+        "**Dockerfiles and scripts:** grep for `packages.redis.io/gpg` and change it to `/keys/deb`. StepSecurity reports the old URL no longer serves a key, so unchanged builds will fail.",
+        "**Keep verification on.** Do not \"fix\" a failing build by disabling signature checks."
+      ]
+    },
+    {
+      "h": "How to stop your CI from leaking its signing key",
+      "ps": [
+        "I have written before about [a hijacked build agent](/blog/teamcity-build-agent-hijack) and [an updater that shipped malware](/blog/deutz-serdia-updater-supply-chain-attack). This one is the quietest of the three: no exploit, just valid tokens and a repo setting nobody had looked at. What I would check this week, mostly following CSA's advice:"
+      ],
+      "bullets": [
+        "**Treat write access as secret access.** Anyone who can push a workflow can usually read every secret that workflow can reach.",
+        "**Lock environments that hold keys.** Add branch or tag rules, required reviewers, and turn on \"Prevent self-review\".",
+        "**Get signing out of general CI.** Redis's move to KMS is the pattern: the job asks for a signature, it never holds the key. Use OIDC instead of long-lived publish tokens where the registry supports it.",
+        "**Assume masking fails.** Alert on `toJSON(secrets)` and on new workflow files on non-default branches.",
+        "**Export audit logs now.** StepSecurity notes GitHub Enterprise Cloud keeps Git events for 7 days."
+      ],
+      "image": {
+        "src": "/blog/redis-ci-signing-key-breach/fig-2.webp",
+        "width": 1200,
+        "height": 675,
+        "alt": "Checklist for protecting CI signing keys: treat write access as secret access, require reviewers and block self-review, sign through KMS instead of storing keys, alert on toJSON(secrets), export audit logs",
+        "caption": "Five settings worth checking in your own GitHub organisation."
+      }
+    },
+    {
+      "h": "What to watch next",
+      "ps": [
+        "Redis has paused new releases until its pipelines run with fresh credentials and keys held outside them. Cloud access keys and AI service credentials were still under review on 16 December. The open questions are how the test-results service was entered and how the GitHub tokens were obtained. One disagreement to note: Redis says its public-repo workflows never ran because GitHub held them for approval, while CSA, writing earlier, thought they probably ran. StepSecurity's evidence supports Redis for RediSearch."
+      ]
+    }
+  ],
+  "takeaway": "As an npm maintainer, the part that stays with me is how ordinary this was. Two valid tokens, one environment without reviewers, and a signing key was a single job away. Redis did the hard parts well: fast revocation, a byte-for-byte rebuild, and moving signing into KMS. You can copy the cheap part today. Open your repo settings, list every environment that holds a key or publish token, and check who can approve it.",
+  "sources": [
+    {
+      "name": "Redis: Security incident, update on Redis development systems and software releases",
+      "url": "https://redis.io/blog/security-incident-redis-development-systems-122026/"
+    },
+    {
+      "name": "Redis docs: Install Redis Open Source on Linux (APT)",
+      "url": "https://redis.io/docs/latest/operate/oss_and_stack/install/install-stack/apt/"
+    },
+    {
+      "name": "Redis docs: Install Redis Open Source on Linux (RPM)",
+      "url": "https://redis.io/docs/latest/operate/oss_and_stack/install/install-stack/rpm/"
+    },
+    {
+      "name": "StepSecurity: Redis CI compromise, secret-dumping workflows pushed from two engineer accounts",
+      "url": "https://www.stepsecurity.io/blog/redis-ci-account-compromise-timeline"
+    },
+    {
+      "name": "Cloud Security Alliance: Redis CI compromise, signing keys within reach of benchmark jobs",
+      "url": "https://labs.cloudsecurityalliance.org/research/csa-research-note-redis-ci-signing-key-exposure-20261216-csa/"
+    },
+    {
+      "name": "The Hacker News: two Redis engineers' GitHub accounts hijacked in attack targeting package-signing key",
+      "url": "https://thehackernews.com/2026/12/two-redis-engineers-github-accounts.html"
+    }
+  ]
+}
