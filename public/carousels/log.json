@@ -294,5 +294,18 @@
       "https://mysites.guru/blog/php-17-december-2026-security-releases-joomla-wordpress/",
       "https://www.aikido.dev/blog/php-security-release-17-december-2026"
     ]
+  },
+  {
+    "date": "2026-12-19",
+    "slug": "redis-ci-signing-key-breach",
+    "title": "2 GitHub accounts. 27 commits. 15 minutes.",
+    "file": "2026-12-19-redis-ci-signing-key-breach.pdf",
+    "topic_summary": "Redis CI/CD breach (disclosed 16 Dec 2026): attacker entered a test-results service on 13 Dec, then on 14 Dec used compromised GitHub tokens (two engineers' accounts) to push secret-dumping workflows (27 commits in ~15 min); 8.4 MB copied from 26 entry-level customer backups; APT signing key was in reach with no required reviewers, no misuse found; Redis revoked the old open-source package signing key, moved to separate APT/RPM keys signed via AWS KMS; no confirmed package/image tampering. Users must import the new key from packages.redis.io.",
+    "sources": [
+      "https://www.infosecurity-magazine.com/news/redis-signing-key-build-systems/",
+      "https://socradar.io/blog/redis-github-breach-ci-secrets/",
+      "https://hol.org/blog/redis-cicd-compromise",
+      "https://freenode.net/article/redis-says-attacker-took-8-4-mb-from-26-customer-database-backups"
+    ]
   }
 ]
