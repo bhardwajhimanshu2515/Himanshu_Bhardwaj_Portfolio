@@ -307,5 +307,19 @@
       "https://hol.org/blog/redis-cicd-compromise",
       "https://freenode.net/article/redis-says-attacker-took-8-4-mb-from-26-customer-database-backups"
     ]
+  },
+  {
+    "date": "2026-12-20",
+    "slug": "nodejs-json-parse-rce",
+    "title": "One JSON.parse() call. Remote code execution.",
+    "file": "2026-12-20-nodejs-json-parse-rce.pdf",
+    "topic_summary": "Node.js CVE-2026-143945 (fixed 17 Dec 2026 in 26.15.1, CVSS 9.8): malformed deeply nested JSON corrupts memory in V8's JSON parser, enabling RCE; all Node 26.x through 26.15.0 (plus 27 alphas) affected, Node 22/24 not; no workaround, no known in-the-wild exploitation.",
+    "sources": [
+      "https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability",
+      "https://www.aikido.dev/blog/nodejs-json-parse-rce-cve-2026-143945",
+      "https://cycode.com/blog/node-json-parse-cve-2026-143945/",
+      "https://www.precursorsecurity.com/blog/nodejs-jsonparse-critical-rce-vulnerability",
+      "https://labs.cloudsecurityalliance.org/research/ciso-daily-briefing-20261219/"
+    ]
   }
 ]
