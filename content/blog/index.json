@@ -1,6 +1,16 @@
 {
-  "total": 24,
+  "total": 25,
   "latest": [
+    {
+      "kind": "article",
+      "date": "2026-12-20",
+      "title": "Node.js JSON.parse RCE: one request body, one critical bug in Node 26",
+      "description": "When did you last worry about JSON.parse()? CVE-2026-143945 lets crafted JSON corrupt memory in Node.js 26. Who is affected, how to check, and how to fix.",
+      "href": "/blog/nodejs-json-parse-rce",
+      "cover": "/blog/nodejs-json-parse-rce/cover.webp",
+      "coverAlt": "Title card: one JSON.parse() call, remote code execution. Node.js 26 up to 26.15.0 is affected and 26.15.1 is the fix.",
+      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7540272578280558592/"
+    },
     {
       "kind": "article",
       "date": "2026-12-19",
@@ -20,16 +30,6 @@
       "cover": "/blog/php-security-release-december-2026/cover.webp",
       "coverAlt": "Title card: PHP security release, 17 December 2026. 15 fixes, 5 critical, in PHP 8.2.37, 8.3.38, 8.4.29, 8.5.14 and 8.6.1.",
       "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7539547813332930560/"
-    },
-    {
-      "kind": "article",
-      "date": "2026-12-17",
-      "title": "Dirty Wrap (CVE-2026-145930): how a read-only file becomes a root shell",
-      "description": "What if read access to a file was enough to become root? Dirty Wrap (CVE-2026-145930) does that on Linux. See who is exposed and how to patch or block it.",
-      "href": "/blog/dirty-wrap-linux-ktls-root",
-      "cover": "/blog/dirty-wrap-linux-ktls-root/cover.webp",
-      "coverAlt": "Title card: read-only file, root shell. Dirty Wrap, CVE-2026-145930, affects Linux kernels from 4.20 until the December 2026 fixes.",
-      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7539185415891718144/"
     }
   ]
 }

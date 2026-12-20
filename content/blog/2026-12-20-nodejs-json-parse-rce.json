@@ -1,0 +1,118 @@
+{
+  "slug": "nodejs-json-parse-rce",
+  "date": "2026-12-20",
+  "title": "Node.js JSON.parse RCE: one request body, one critical bug in Node 26",
+  "seoTitle": "Node.js JSON.parse RCE (CVE-2026-143945): Upgrade to 26.15.1",
+  "description": "When did you last worry about JSON.parse()? CVE-2026-143945 lets crafted JSON corrupt memory in Node.js 26. Who is affected, how to check, and how to fix.",
+  "tags": [
+    "Node.js",
+    "V8",
+    "CVE-2026-143945",
+    "Application security",
+    "Patch management"
+  ],
+  "carousel": "2026-12-20-nodejs-json-parse-rce.pdf",
+  "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7540272578280558592/",
+  "cover": {
+    "src": "/blog/nodejs-json-parse-rce/cover.webp",
+    "og": "/blog/nodejs-json-parse-rce/cover.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Title card: one JSON.parse() call, remote code execution. Node.js 26 up to 26.15.0 is affected and 26.15.1 is the fix.",
+    "caption": "Node.js published the fix on 17 December 2026."
+  },
+  "intro": [
+    "How many times have you written `JSON.parse(body)` this year without a second thought? It is the most boring line in a Node.js API. This week it became the interesting one: the **Node.js JSON.parse RCE**, tracked as CVE-2026-143945, lets a crafted, deeply nested JSON document corrupt memory inside the parser in Node.js 26.",
+    "The Node.js project rates it critical, its CVSS score is 9.8, and there is no workaround. If anything you run is on Node 26, the fix is 26.15.1. Here is what I learned from the [Node.js advisory](https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability) and the write-ups around it, and what I would check on Monday morning."
+  ],
+  "sections": [
+    {
+      "h": "What is the Node.js JSON.parse vulnerability?",
+      "ps": [
+        "Node.js 26 ships V8 14.6. According to the advisory, that version's JSON parser can leave its internal state inconsistent when it meets certain deeply nested, malformed input. You still get the `SyntaxError` you expect, but by then memory has already been corrupted. Node.js calls it memory corruption; [Dynatrace](https://www.dynatrace.com/news/security-alert/node-js-26-json-parse-remote-code-execution-vulnerability-cve-2026-143945/), [Socket](https://socket.dev/blog/nodejs-json-parse-rce) and the Cloud Security Alliance describe it as a use-after-free.",
+        "That detail matters for anyone who thinks a `try/catch` around the parse is enough. In the advisory's own words: \"Catching the error does not help.\" The damage is done before your handler runs.",
+        "The fix came from the V8 team upstream and was backported to Node.js. The advisory credits Tyler Nighswander, working with Claude and Anthropic Research, for the report."
+      ],
+      "image": {
+        "src": "/blog/nodejs-json-parse-rce/fig-1.webp",
+        "width": 1200,
+        "height": 675,
+        "alt": "Flow diagram in four steps: attacker sends deeply nested malformed JSON, the body parser calls JSON.parse, V8 14.6 corrupts memory before throwing SyntaxError, and catching the error is too late",
+        "caption": "The error is thrown, but only after the parser's state is already broken."
+      }
+    },
+    {
+      "h": "Which Node.js versions are affected?",
+      "ps": [
+        "The scope is narrow, which is the good news. Per the Node.js advisory:",
+        "If you run Node 24 or 22, this CVE is not yours, but stay current anyway: the Cloud Security Alliance notes 24.24.0 and 22.24.0 were those lines' own security releases on 9 December. The teams I would worry about are the early adopters who moved to Node 26 for new features and then stopped tracking patch releases."
+      ],
+      "bullets": [
+        "**Affected:** Node.js 26 up to and including 26.15.0, and Node.js 27 alpha builds up to 27.0.0-alpha.0.3.0.",
+        "**Fixed:** 26.15.1 and 27.0.0-alpha.0.4.0, released on 17 December 2026.",
+        "**Not affected:** Node.js 24 and 22, which use an older V8 without the vulnerable code. [HeroDevs](https://www.herodevs.com/blog-posts/cve-2026-143945-node-js-26-json-parse-rce-not-affected-24-22-20) adds that Node 20 and earlier are not affected either."
+      ],
+      "image": {
+        "src": "/blog/nodejs-json-parse-rce/fig-2.webp",
+        "width": 1200,
+        "height": 675,
+        "alt": "Checklist of Node.js versions: 26.0.0 to 26.15.0 affected, 27 alpha up to 27.0.0-alpha.0.3.0 affected, 26.15.1 and 27.0.0-alpha.0.4.0 fixed, Node 24 and 22 not affected, no workaround besides upgrading and restarting",
+        "caption": "Only the Node 26 line and the 27 alphas need the upgrade."
+      }
+    },
+    {
+      "h": "Can an attacker exploit it without logging in?",
+      "ps": [
+        "Yes, in principle. The attacker only needs to send JSON to your app, and framework body parsers such as Express's `express.json()` call `JSON.parse` on every request body before your route code sees it. No authentication is involved if the endpoint is public.",
+        "The full code-execution exploit was reported privately, and the Node.js security team reproduced it against an official 26.15.0 binary. The advisory lists the conditions that report used: an endpoint that echoes parsed JSON back, the exact binary the exploit was built for, and no reverse proxy in front (nginx blocked it). It also warns those conditions \"are not a guarantee\", so I would not treat a proxy as protection.",
+        "As of 18 December, Dynatrace and [Cycode](https://cycode.com/blog/node-json-parse-cve-2026-143945/) report no attacks seen in the wild, and the exploit has not been published. Dynatrace notes a public crash trigger exists, so a denial-of-service is the more realistic near-term risk."
+      ]
+    },
+    {
+      "h": "How to check your Node.js version and upgrade",
+      "ps": [
+        "There is no flag or config change that fixes this. Node.js, Dynatrace, Cycode and Socket all say the same thing: upgrade. HeroDevs points out that body size limits do not stop it either. Start by finding every place Node 26 runs, using the checks Cycode suggests:"
+      ],
+      "code": "# on a host or in CI\nnode --version\n\n# inside a container image\ndocker run --rm --entrypoint node <image> --version\n\n# find pinned Node 26 images and installs\ngrep -rn \"node:26\" --include=Dockerfile* .\ngrep -rn \"nvm install 26\" .\n\n# with nvm, move to the fixed release\nnvm install 26.15.1",
+      "bullets": [
+        "**Docker:** Cycode reports the official `node:26`, `node:26.15` and `node:current` tags now point to 26.15.1. If you pin a patch tag like `node:26.15.0`, change it.",
+        "**Restart everything.** The advisory says to restart every Node.js process after upgrading; a running process keeps the old binary.",
+        "**Look past your API.** CLIs, build workers, serverless functions and [MCP servers](/mcp-server-development) on Node 26 parse JSON from outside sources too. The Cloud Security Alliance specifically calls out agent gateways."
+      ]
+    },
+    {
+      "h": "What should Node.js teams watch next?",
+      "ps": [
+        "Two things. First, whether the exploit or a full write-up goes public, which usually shortens the window between disclosure and scanning. Second, whether CISA adds the CVE to its Known Exploited Vulnerabilities list; it was not there at the time of the Cycode and CSA reports.",
+        "One disagreement to note: the [Cloud Security Alliance](https://labs.cloudsecurityalliance.org/research/csa-research-note-nodejs-json-parse-rce-cve-2026-143945-2026/) mentions rejecting deeply nested JSON at the edge as a stopgap, but says itself that this is not a fix. Every other source I read says there is no workaround. I would use edge filtering only to buy hours, not days."
+      ]
+    }
+  ],
+  "takeaway": "Earlier this month I wrote about [orjson's unpatched flaws](/blog/orjson-unpatched-vulnerabilities), and this is the same lesson from the other side: the parser is part of your attack surface, even when it is the runtime's own. The good news is that the fix is a patch release and the affected range is small. Run `node --version` everywhere you deploy, bump anything on 26.15.0 or older to 26.15.1, restart, and move on.",
+  "sources": [
+    {
+      "name": "Node.js: Node.js 26.15.1 fixes a critical vulnerability in JSON.parse",
+      "url": "https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability"
+    },
+    {
+      "name": "Dynatrace: Node.js 26 JSON.parse remote code execution vulnerability (CVE-2026-143945)",
+      "url": "https://www.dynatrace.com/news/security-alert/node-js-26-json-parse-remote-code-execution-vulnerability-cve-2026-143945/"
+    },
+    {
+      "name": "Cycode: Node.js JSON.parse vulnerability, affected versions, how to check and fix",
+      "url": "https://cycode.com/blog/node-json-parse-cve-2026-143945/"
+    },
+    {
+      "name": "Socket: Node.js patches critical remote code execution vulnerability in JSON.parse()",
+      "url": "https://socket.dev/blog/nodejs-json-parse-rce"
+    },
+    {
+      "name": "Cloud Security Alliance: Node.js 26 JSON.parse RCE, patching the runtime beneath AI agents",
+      "url": "https://labs.cloudsecurityalliance.org/research/csa-research-note-nodejs-json-parse-rce-cve-2026-143945-2026/"
+    },
+    {
+      "name": "HeroDevs: CVE-2026-143945, why Node.js 24, 22, 20 and earlier are not affected",
+      "url": "https://www.herodevs.com/blog-posts/cve-2026-143945-node-js-26-json-parse-rce-not-affected-24-22-20"
+    }
+  ]
+}
