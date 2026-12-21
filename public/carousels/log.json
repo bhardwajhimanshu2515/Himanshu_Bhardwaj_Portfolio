@@ -321,5 +321,19 @@
       "https://www.precursorsecurity.com/blog/nodejs-jsonparse-critical-rce-vulnerability",
       "https://labs.cloudsecurityalliance.org/research/ciso-daily-briefing-20261219/"
     ]
+  },
+  {
+    "date": "2026-12-21",
+    "slug": "fake-github-fixes-malware",
+    "title": "That GitHub \"fix\" may be malware.",
+    "file": "2026-12-21-fake-github-fixes-malware.pdf",
+    "topic_summary": "Fake-fix malware comments on GitHub issues (reported by BleepingComputer 19 Dec 2026): 50 comments from 36 accounts across 45 repos including OpenAI Codex, Claude Code, Bambu Studio, v2rayN and Audacity; tailored replies push a PowerShell one-liner that loads an exe posing as Sysinternals WinObj; final payload unknown.",
+    "sources": [
+      "https://www.scworld.com/brief/github-bug-reports-targeted-by-malware-campaign-using-fake-fixes",
+      "https://mallory.ai/stories/01a28f0c-6c37-7022-878f-21673b54f641",
+      "https://www.arageek.com/en/fake-fixes-in-codex-and-claude-code-github-issues-push-malware-to-developers",
+      "https://prsol.cc/2026/12/20/github-fake-fix-comments-powershell-malware-analysis",
+      "https://aiweekly.co/alerts/github-fixes-on-codex-claude-code-issues-push-powershell-malware"
+    ]
   }
 ]
