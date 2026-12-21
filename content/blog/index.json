@@ -1,6 +1,16 @@
 {
-  "total": 25,
+  "total": 26,
   "latest": [
+    {
+      "kind": "article",
+      "date": "2026-12-21",
+      "title": "GitHub fake fix malware: the reply that knows your exact error",
+      "description": "Would you run a one-line fix from a stranger who hit your exact bug? How fake GitHub fixes push PowerShell malware, and what to do if you ran one.",
+      "href": "/blog/github-fake-fix-malware",
+      "cover": "/blog/github-fake-fix-malware/cover.webp",
+      "coverAlt": "Title card: that helpful GitHub fix may be malware. 50 comments, 36 accounts and 45 repositories, including OpenAI Codex and Claude Code.",
+      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7540634970894241794/"
+    },
     {
       "kind": "article",
       "date": "2026-12-20",
@@ -20,16 +30,6 @@
       "cover": "/blog/redis-ci-signing-key-breach/cover.webp",
       "coverAlt": "Title card: two GitHub accounts, 27 commits, 15 minutes. The Redis CI breach put a package signing key within reach.",
       "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7539910191727931392/"
-    },
-    {
-      "kind": "article",
-      "date": "2026-12-18",
-      "title": "PHP security release, December 2026: 15 fixes, 5 critical, and who is exposed",
-      "description": "Is your PHP server one of the setups these 5 critical bugs need? See what the 17 December PHP security release fixes, who is exposed and what to change.",
-      "href": "/blog/php-security-release-december-2026",
-      "cover": "/blog/php-security-release-december-2026/cover.webp",
-      "coverAlt": "Title card: PHP security release, 17 December 2026. 15 fixes, 5 critical, in PHP 8.2.37, 8.3.38, 8.4.29, 8.5.14 and 8.6.1.",
-      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7539547813332930560/"
     }
   ]
 }
