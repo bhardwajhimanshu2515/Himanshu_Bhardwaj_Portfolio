@@ -335,5 +335,16 @@
       "https://prsol.cc/2026/12/20/github-fake-fix-comments-powershell-malware-analysis",
       "https://aiweekly.co/alerts/github-fixes-on-codex-claude-code-issues-push-powershell-malware"
     ]
+  },
+  {
+    "date": "2026-12-22",
+    "slug": "fork-pr-ci-secret-theft",
+    "title": "The PR was never merged. Its code still ran.",
+    "file": "2026-12-22-fork-pr-ci-secret-theft.pdf",
+    "topic_summary": "Fork pull request CI attack (18-19 Dec 2026, reported by StepSecurity and SafeDep): account massimotest2028 opened 20 fork PRs against 11 open-source projects and ran code in 9 - GitHub Actions workflow_run jobs in google-gemini/gemini-cli (GEMINI_API_KEY RSA-encrypted into a public artifact) and genesis-world, plus Vercel/Netlify preview builds of Supabase, Excalidraw, tRPC, MUI, Chakra UI, nodejs.org and Strapi docs that sent encrypted env data to ntfy.sh. PRs were closed by the attacker; pull_request_target attempts failed.",
+    "sources": [
+      "https://www.stepsecurity.io/blog/massimotest2028-pull-request-ci-attack",
+      "https://safedep.io/blog/fork-pull-request-secret-theft-gemini-cli-supabase"
+    ]
   }
 ]
