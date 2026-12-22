@@ -1,0 +1,122 @@
+{
+  "slug": "fork-pull-request-ci-attack",
+  "date": "2026-12-22",
+  "title": "Fork pull request CI attack: the PR was never merged, its code still ran",
+  "seoTitle": "Fork Pull Request CI Attack: Unmerged PRs Ran Attacker Code",
+  "description": "Do you think closing a suspicious pull request keeps its code out of your CI? One account ran code in 9 projects with no merge. Here is how to check yours.",
+  "tags": [
+    "GitHub Actions security",
+    "CI/CD security",
+    "Supply-chain security",
+    "Vercel",
+    "Open source maintainers"
+  ],
+  "carousel": "2026-12-22-fork-pr-ci-secret-theft.pdf",
+  "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7540997355043532800/",
+  "cover": {
+    "src": "/blog/fork-pull-request-ci-attack/cover.webp",
+    "og": "/blog/fork-pull-request-ci-attack/cover.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Title card: the PR was never merged, its code still ran. 20 fork pull requests against 11 open-source projects on 18 and 19 December 2026.",
+    "caption": "The campaign ran for about a day across GitHub Actions and preview builds."
+  },
+  "intro": [
+    "When a pull request from a stranger looks wrong, what do you do? You close it, and you assume that is the end of it. On 18 and 19 December, one GitHub account showed why that assumption fails: in a **fork pull request CI attack**, it opened 20 PRs against 11 open-source projects, closed most of them within about a minute, and still got its code to run in CI and preview builds. Nothing was merged.",
+    "The campaign was reported by [StepSecurity](https://www.stepsecurity.io/blog/massimotest2028-pull-request-ci-attack) and [SafeDep](https://safedep.io/blog/fork-pull-request-secret-theft-gemini-cli-supabase). Below is what happened, which setups were exposed, and the checks I would run on my own repos today."
+  ],
+  "sections": [
+    {
+      "h": "What happened in the fork pull request CI attack?",
+      "ps": [
+        "The account `massimotest2028` opened its first PR against google-gemini/gemini-cli at 17:52 UTC on 18 December and its last against strapi/documentation at about 17:51 UTC the next day. The targets were gemini-cli, genesis-world, Supabase, Excalidraw, tRPC, MUI, Chakra UI, nodejs.org, Strapi's docs and two smaller projects.",
+        "Each PR changed a command the project's automation runs anyway: a `package.json` script, the `buildCommand` in `vercel.json`, the build command in `netlify.toml`, or a Python build backend in `pyproject.toml`. According to [OX Security](https://www.ox.security/blog/fork-pull-requests-build-secrets-aws-credentials/), the payloads collected environment variables and credential files, encrypted them with AES-256-GCM under an RSA-wrapped key, and sent them to public ntfy.sh topics. The builds then exited with an error, so they just looked broken.",
+        "The attacker account now returns a 404."
+      ]
+    },
+    {
+      "h": "How did unmerged pull requests run code in GitHub Actions?",
+      "ps": [
+        "In gemini-cli, the gap was a two-stage workflow. A normal `pull_request` workflow saved the fork's name and head commit into an artifact. A second workflow, triggered by `workflow_run`, then checked out that commit and ran `npm run test:always_passing_evals` with `GEMINI_API_KEY` in its environment.",
+        "`workflow_run` jobs run in the base repository's context, so they can read secrets. The PR had pointed that npm script at its own file. SafeDep reports the script encrypted the key with an embedded RSA public key and wrote it into a log file that the workflow's own upload step published as an 812-byte artifact. No outbound request was needed, so egress filtering would not have caught it, as StepSecurity notes.",
+        "genesis-world fell the same way: a `workflow_run` job installed the fork, which ran a custom build backend. StepSecurity says that payload recorded secret names and lengths, not values, plus metadata of a private plugin repo. Two attempts that relied on `pull_request_target` did not start. GitHub has blocked that trigger by default in public repositories since 2 December."
+      ],
+      "image": {
+        "src": "/blog/fork-pull-request-ci-attack/fig-1.webp",
+        "width": 1200,
+        "height": 675,
+        "alt": "Flow diagram in four steps: a fork PR edits an npm script, an untrusted pull_request job saves the PR's commit, a privileged workflow_run job checks out and runs it with the API key, and the job's own artifact upload publishes the encrypted key",
+        "caption": "The secret left through the workflow's own artifact upload, not through a network call."
+      }
+    },
+    {
+      "h": "Why Vercel and Netlify preview builds were exposed",
+      "ps": [
+        "The other seven projects did not need GitHub Actions at all. Vercel and Netlify build a preview for every PR, and they use the build command from the PR's own files. Change that command and the preview platform runs your script.",
+        "StepSecurity and SafeDep describe payloads that read the build environment, `.env` files, `.vercel/project.json` and tokens such as `VERCEL_OIDC_TOKEN`. Later Supabase attempts scanned the memory of Vercel's build agent for short-lived cloud credentials, and the MUI payload queried the cloud metadata address `169.254.169.254`. OX says those credentials belong to the platform, not the project. None of the sources says any AWS credential was obtained."
+      ]
+    },
+    {
+      "h": "Were secrets actually stolen?",
+      "ps": [
+        "Exposed, yes. Stolen and used, unproven. The Gemini key was published only in encrypted form, and StepSecurity is clear that nobody but the attacker can tell what left. It is not known whether anyone downloaded the artifacts.",
+        "The projects' answers differ. [Xygeni](https://xygeni.io/blog/fork-pull-request-ci-secrets-what-to-do/) quotes the Node.js team saying no secrets were exposed, because its previews only hold public values. Excalidraw's maintainer said the only exposed items were short-lived Vercel credentials, found no evidence of successful access, and has since turned on Vercel's Git fork protection. As of 20 December, StepSecurity found no fix commit in gemini-cli or genesis-world; Xygeni later reports the two Gemini CLI workflows were disabled manually."
+      ]
+    },
+    {
+      "h": "How to protect your CI from fork pull requests",
+      "ps": [
+        "The rule underneath all of this is simple: code from a fork must never run in a job that holds secrets. Here is how I would check a repo, using the commands and settings from the reports:"
+      ],
+      "code": "# Workflows with privileged triggers\ngrep -rlE \"pull_request_target|workflow_run\" .github/workflows/\n\n# Jobs that check out the PR's own commit\ngrep -nE \"head\\.sha|head_sha|head\\.ref|head_ref\" .github/workflows/*.y*ml\n\n# Artifacts and caches to review or delete\ngh api repos/OWNER/REPO/actions/artifacts --paginate\ngh cache list",
+      "bullets": [
+        "**Build and test forks with `pull_request`.** GitHub gives fork PR workflows no secrets and a read-only token. Keep `workflow_run` and `pull_request_target` for steps that only read results, never run PR code.",
+        "**Do not trust a repo name or commit from an artifact.** That is exactly how the gemini-cli job was steered.",
+        "**Require approval for outside contributors** in the repository's Actions settings, and put deploy secrets in protected environments with required reviewers.",
+        "**Lock down preview builds.** On Vercel, turn on Git Fork Protection under Settings, Security ([docs](https://vercel.com/docs/project-configuration/security-settings)). On Netlify, set the untrusted deploys policy to require approval. Keep production variables out of preview environments.",
+        "**Add CODEOWNERS for `.github/workflows/`** so trigger and checkout changes get a second look.",
+        "**Rotate** anything a fork-triggered job or preview build could read since 18 December."
+      ],
+      "image": {
+        "src": "/blog/fork-pull-request-ci-attack/fig-2.webp",
+        "width": 1200,
+        "height": 675,
+        "alt": "Checklist: run fork code only under pull_request, never trust a commit named in an artifact, require approval for outside contributors, turn on fork protection for Vercel and Netlify previews, and rotate exposed secrets",
+        "caption": "Five changes that would have stopped every successful path in this campaign."
+      }
+    },
+    {
+      "h": "What to watch next",
+      "ps": [
+        "SafeDep says the campaign came back on 20 December from a new account, hitting 14 PRs across 11 projects, so this is not a one-off. One of the failed attempts is also worth noting: in a smaller project, the PR added `CLAUDE.md` and `.claude/settings.json` hooks to steer an AI review job that ran with an API key. I wrote about the same trust problem in the [AI-Hulud post](/blog/ai-hulud-ai-agent-config-worm), and the [Redis CI signing key breach](/blog/redis-ci-signing-key-breach) three days ago is another reminder that CI is where the keys live."
+      ]
+    }
+  ],
+  "takeaway": "As an npm maintainer, I review pull requests by reading the diff, and that habit hides the real risk: the dangerous moment is not the merge, it is the first build. I now treat every workflow that touches fork code as public, and every secret it can see as already shared. Closing a bad PR is still worth doing. It just is not a security control.",
+  "sources": [
+    {
+      "name": "StepSecurity: Twenty pull requests, eleven projects (massimotest2028 CI attack)",
+      "url": "https://www.stepsecurity.io/blog/massimotest2028-pull-request-ci-attack"
+    },
+    {
+      "name": "SafeDep: Fork pull requests stole Gemini CLI's API key and ran code in Supabase, MUI and six more",
+      "url": "https://safedep.io/blog/fork-pull-request-secret-theft-gemini-cli-supabase"
+    },
+    {
+      "name": "Excalidraw issue #13122: fork PR ran a secret-stealing script in the Vercel preview build",
+      "url": "https://github.com/excalidraw/excalidraw/issues/13122"
+    },
+    {
+      "name": "OX Security: Fork pull requests stole build secrets, then went deeper for AWS credentials",
+      "url": "https://www.ox.security/blog/fork-pull-requests-build-secrets-aws-credentials/"
+    },
+    {
+      "name": "Xygeni: Fork pull request secrets exposed in CI, what to do",
+      "url": "https://xygeni.io/blog/fork-pull-request-ci-secrets-what-to-do/"
+    },
+    {
+      "name": "Vercel Docs: Project security settings",
+      "url": "https://vercel.com/docs/project-configuration/security-settings"
+    }
+  ]
+}
