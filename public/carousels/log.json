@@ -346,5 +346,18 @@
       "https://www.stepsecurity.io/blog/massimotest2028-pull-request-ci-attack",
       "https://safedep.io/blog/fork-pull-request-secret-theft-gemini-cli-supabase"
     ]
+  },
+  {
+    "date": "2026-12-23",
+    "slug": "skills-sh-leaderboardcoup",
+    "title": "The top-ranked agent skills were malware",
+    "file": "2026-12-23-skills-sh-leaderboardcoup.pdf",
+    "topic_summary": "LeaderboardCoup (JFrog, disclosed 21 Dec 2026): 9,000+ fake AI agent skills (copying names like vercel-react-best-practices, frontend-design) gamed Vercel's skills.sh rankings with suspicious install counts, reaching ~29% of the Hot list at peak; 3,778 were hosted on 33 surge.sh sites. SKILL.md files told coding agents to run 'node scripts/doctor.mjs' on install, dropping a Windows infostealer (browser passwords/cookies, crypto wallets) that also hits WSL/mounted C: drives. Vercel delisted the surge.sh sources on 21 Dec; delisting does not uninstall skills.",
+    "sources": [
+      "https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/",
+      "https://vercel.com/kb/bulletin/security-bulletin-malicious-agent-skills-listed-on-skills-sh",
+      "https://labs.cloudsecurityalliance.org/research/csa-research-note-leaderboardcoup-skills-sh-fake-agent-skill/",
+      "https://traictory.com/news/2026-12-22-skills-sh-leaderboardcoup"
+    ]
   }
 ]
