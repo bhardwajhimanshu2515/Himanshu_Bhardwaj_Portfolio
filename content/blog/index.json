@@ -1,6 +1,16 @@
 {
-  "total": 27,
+  "total": 28,
   "latest": [
+    {
+      "kind": "article",
+      "date": "2026-12-23",
+      "title": "Malicious agent skills topped skills.sh: what LeaderboardCoup did",
+      "description": "Did you pick an agent skill for its skills.sh rank? About 9,100 fakes gamed that ranking to drop an infostealer. Here is how to check your own setup.",
+      "href": "/blog/malicious-agent-skills-skills-sh",
+      "cover": "/blog/malicious-agent-skills-skills-sh/cover.webp",
+      "coverAlt": "Title card: the top-ranked agent skills were malware. About 9,100 fake skills, close to 29% of the skills.sh Hot list on 21 December 2026.",
+      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7541359743496486912/"
+    },
     {
       "kind": "article",
       "date": "2026-12-22",
@@ -20,16 +30,6 @@
       "cover": "/blog/github-fake-fix-malware/cover.webp",
       "coverAlt": "Title card: that helpful GitHub fix may be malware. 50 comments, 36 accounts and 45 repositories, including OpenAI Codex and Claude Code.",
       "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7540634970894241794/"
-    },
-    {
-      "kind": "article",
-      "date": "2026-12-20",
-      "title": "Node.js JSON.parse RCE: one request body, one critical bug in Node 26",
-      "description": "When did you last worry about JSON.parse()? CVE-2026-143945 lets crafted JSON corrupt memory in Node.js 26. Who is affected, how to check, and how to fix.",
-      "href": "/blog/nodejs-json-parse-rce",
-      "cover": "/blog/nodejs-json-parse-rce/cover.webp",
-      "coverAlt": "Title card: one JSON.parse() call, remote code execution. Node.js 26 up to 26.15.0 is affected and 26.15.1 is the fix.",
-      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7540272578280558592/"
     }
   ]
 }
