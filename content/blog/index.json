@@ -1,6 +1,16 @@
 {
-  "total": 28,
+  "total": 29,
   "latest": [
+    {
+      "kind": "article",
+      "date": "2026-12-24",
+      "title": "pymilvus PyPI compromise: the project's own release pipeline shipped a stealer",
+      "description": "Is Trusted Publishing safe if your CI bot is compromised? pymilvus 3.0.6 says no. What the stealer took, who is affected, and how to check your setup.",
+      "href": "/blog/pymilvus-pypi-compromise",
+      "cover": "/blog/pymilvus-pypi-compromise/cover.webp",
+      "coverAlt": "Title card: pymilvus 3.0.6, the release pipeline shipped the stealer. No stolen PyPI token: a CI bot, a release and Trusted Publishing.",
+      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7541722138223951873/"
+    },
     {
       "kind": "article",
       "date": "2026-12-23",
@@ -20,16 +30,6 @@
       "cover": "/blog/fork-pull-request-ci-attack/cover.webp",
       "coverAlt": "Title card: the PR was never merged, its code still ran. 20 fork pull requests against 11 open-source projects on 18 and 19 December 2026.",
       "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7540997355043532800/"
-    },
-    {
-      "kind": "article",
-      "date": "2026-12-21",
-      "title": "GitHub fake fix malware: the reply that knows your exact error",
-      "description": "Would you run a one-line fix from a stranger who hit your exact bug? How fake GitHub fixes push PowerShell malware, and what to do if you ran one.",
-      "href": "/blog/github-fake-fix-malware",
-      "cover": "/blog/github-fake-fix-malware/cover.webp",
-      "coverAlt": "Title card: that helpful GitHub fix may be malware. 50 comments, 36 accounts and 45 repositories, including OpenAI Codex and Claude Code.",
-      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7540634970894241794/"
     }
   ]
 }

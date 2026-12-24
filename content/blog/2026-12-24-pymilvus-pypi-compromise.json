@@ -1,0 +1,114 @@
+{
+  "slug": "pymilvus-pypi-compromise",
+  "date": "2026-12-24",
+  "title": "pymilvus PyPI compromise: the project's own release pipeline shipped a stealer",
+  "seoTitle": "pymilvus PyPI Compromise: How 3.0.6 Shipped a Stealer",
+  "description": "Is Trusted Publishing safe if your CI bot is compromised? pymilvus 3.0.6 says no. What the stealer took, who is affected, and how to check your setup.",
+  "tags": [
+    "Supply-chain security",
+    "PyPI",
+    "Python",
+    "CI/CD security",
+    "Trusted Publishing"
+  ],
+  "carousel": "2026-12-24-pymilvus-pypi-compromise.pdf",
+  "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7541722138223951873/",
+  "cover": {
+    "src": "/blog/pymilvus-pypi-compromise/cover.webp",
+    "og": "/blog/pymilvus-pypi-compromise/cover.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Title card: pymilvus 3.0.6, the release pipeline shipped the stealer. No stolen PyPI token: a CI bot, a release and Trusted Publishing.",
+    "caption": "The malicious release went out through the project's normal publishing path."
+  },
+  "intro": [
+    "You moved your project to PyPI Trusted Publishing, deleted the long-lived API token, and felt a lot safer. So did the pymilvus maintainers. On 22 December the **pymilvus PyPI compromise** showed what that setup does not cover: nobody stole a PyPI token. The project's own CI bot account pushed a credential stealer to `master`, cut a release, and the release workflow uploaded `pymilvus` 3.0.6 to PyPI for about half an hour.",
+    "pymilvus is the official Python SDK for the Milvus vector database, with about 3.3 million downloads a month. Everything below comes from the write-ups by [JFrog](https://research.jfrog.com/post/pymilvus-pypi-compromise/), [Endor Labs](https://www.endorlabs.com/learn/pymilvus-3-0-6-a-credential-stealer-reached-pypi-through-the-projects-own-merge-bot-and-release-workflow), the [Cloud Security Alliance](https://labs.cloudsecurityalliance.org/research/csa-research-note-pymilvus-release-pipeline-compromise-20261/), [SafeDep](https://safedep.io/blog/pymilvus-pypi-compromise) and [Ostorlab](https://blog.ostorlab.co/pymilvus-malicious-release-ghsa-3qrm-jmpj-x547.html), cross-checked against each other."
+  ],
+  "sections": [
+    {
+      "h": "What happened in the pymilvus 3.0.6 PyPI compromise?",
+      "ps": [
+        "All times are UTC on 22 December. At 06:59 the `sre-ci-robot` account, the project's CI and merge bot, forked the repo and opened pull request #4035 from a branch called `probe-inject`. It closed that PR unmerged. At 07:06 the same account pushed commit `89eb3cd` straight to `master`: 163 new lines at the top of `pymilvus/__init__.py`. A few seconds later the dev workflow put the same code on TestPyPI as `3.1.0rc122`.",
+        "At 07:24 the bot created tag `v3.0.6` and a GitHub release with the notes \"Bug fixes and improvements.\" That triggered `publish_on_release.yml`, which uploaded the wheel and sdist through Trusted Publishing. A revert commit landed on `master` at 07:25, but the package was already live. Upwind reported it in issue #4037 at 07:41, and PyPI delisted it between 07:50 and 07:59. The advisory is GHSA-3qrm-jmpj-x547, also tracked as MAL-2026-22228."
+      ],
+      "image": {
+        "src": "/blog/pymilvus-pypi-compromise/fig-1.webp",
+        "width": 1200,
+        "height": 675,
+        "alt": "Flow diagram in four steps: the sre-ci-robot account pushes 163 lines to master, a v3.0.6 tag and GitHub release are created at 07:24 UTC, the Trusted Publishing workflow uploads 3.0.6 to PyPI, and importing pymilvus starts a stealer thread",
+        "caption": "From the direct push to a live PyPI release took about 18 minutes."
+      }
+    },
+    {
+      "h": "How did a CI bot publish to PyPI without a stolen token?",
+      "ps": [
+        "Trusted Publishing swaps a stored PyPI token for a short-lived OIDC token that GitHub Actions gets when a specific workflow runs. That removes the token you can leak. It does not check who started the workflow. CSA reports that the `pypi` deployment environment had no protection rules, so creating a release was enough to publish. As SafeDep put it, \"They did not need a PyPI token.\"",
+        "Branch protection required a DCO check on `master`, yet the direct push went through. Nobody has said how the attacker got a working credential for the bot, and Endor notes the bot's normal automation kept running at the same time. CSA, citing Upwind, says none of the bot's previous 24 releases had been created by it. A first release by a bot account was the signal nobody was alerting on."
+      ]
+    },
+    {
+      "h": "What did the malicious pymilvus code steal?",
+      "ps": [
+        "The code ran on `import pymilvus`, not on install. It started a silent background thread using only the standard library, with every error swallowed. It collected all environment variables plus `/proc/1/environ`, then read files up to 512 KB from cloud and infra folders (`~/.aws`, `~/.azure`, `~/.kube`, `~/.vault-token`), Git credentials and shell history, and AI coding tool configs: `~/.claude`, `~/.claude.json`, `~/.codex`, `~/.openai`, `~/.gemini/oauth_creds.json` and OpenCode's auth file. The plan was one gzipped JSON POST over plain HTTP to `131.162.125.176:8080/collect`.",
+        "The plan failed. The list of folders mixed `(path, label)` tuples with plain strings, so unpacking crashed at `~/.kube`, and the outer handler skipped the send. A second race made it worse. In Upwind's sandbox, cited by CSA, the shipped code sent nothing in 0 of 120 runs; fixing both bugs gave 120 of 120. That is luck, not safety. Endor says two small changes would have made it work, and CSA says the payload ran in at least 16 of the project's own CI jobs."
+      ]
+    },
+    {
+      "h": "Am I affected by the malicious pymilvus release?",
+      "ps": [
+        "You are exposed if anything installed `pymilvus` 3.0.6 from PyPI or `3.1.0rc122` from TestPyPI and then imported it. The last clean release is 3.0.5, and CSA reports the maintainers published a verified clean 3.0.7 on 23 December. Watch the indirect path too: `langchain-milvus` 0.4.0 and `milvus-haystack` 0.1.0 accept ranges that could resolve to 3.0.6, and CSA says at least two public mirrors kept serving it after PyPI removed it.",
+        "Check without importing the package, because the import is what runs the payload:"
+      ],
+      "code": "# Version check that does not import pymilvus\npip show pymilvus | grep -i '^Version'\n\n# Look for the payload on disk and in lockfiles\nfind / -path '*/pymilvus/__init__.py' -exec grep -l '131\\.162\\.125\\.176' {} + 2>/dev/null\ngrep -rn 'pymilvus.*3\\.0\\.6' requirements*.txt poetry.lock uv.lock Pipfile.lock 2>/dev/null\n\n# Clean up and pin\npip uninstall -y pymilvus && pip cache remove pymilvus\npip install 'pymilvus==3.0.5'   # or add pymilvus!=3.0.6 to a constraints file"
+    },
+    {
+      "h": "What to do if pymilvus 3.0.6 ran in your environment",
+      "ps": [
+        "The sandbox results are not a reason to skip cleanup. A failed send may leave no trace, and you cannot prove which build ran. This is what the five write-ups agree on:"
+      ],
+      "bullets": [
+        "**Search network logs** for `131.162.125.176` on port 8080 or the `/collect` path. Any hit means full incident response.",
+        "**Rotate what the host could reach**, even with no hit: cloud keys, CI and Git tokens, registry tokens, Kubernetes and Vault, then AI-tool logins. Check provider audit logs from 07:02 UTC on 22 December.",
+        "**Rebuild, don't patch**: container images, CI runners and caches, and any internal mirror or proxy that cached 3.0.6.",
+        "**If you publish packages yourself**, add a required reviewer to your PyPI deployment environment, block direct pushes to the release branch, and treat bot accounts as publishing credentials. That is what pymilvus now does, according to CSA."
+      ],
+      "image": {
+        "src": "/blog/pymilvus-pypi-compromise/fig-2.webp",
+        "width": 1200,
+        "height": 675,
+        "alt": "Checklist: check the version with pip show without importing, pin to 3.0.5 or 3.0.7, purge lockfiles, pip cache, images and mirrors, search logs for 131.162.125.176 port 8080, and rotate cloud, Git, Vault, Kubernetes and AI-tool tokens",
+        "caption": "Check without importing, then pin, purge and rotate."
+      }
+    },
+    {
+      "h": "What to watch next",
+      "ps": [
+        "This is the same week as the [Redis CI breach](/blog/redis-ci-signing-key-breach) and the [fork pull request CI attack](/blog/fork-pull-request-ci-attack). The pattern is clear: attackers skip the registry and go after the automation that publishes to it. The AI-tool folders in the target list show where they think the valuable tokens now live. I expect more projects to put a human approval gate in front of publishing, and registries to make attestation gaps louder. Endor notes 3.0.6 carried no PyPI attestation, so ask your tooling to flag that."
+      ]
+    }
+  ],
+  "takeaway": "As an npm maintainer I moved my own packages to OIDC publishing for the same reason the pymilvus team did, and this incident made me check one thing: who can trigger the workflow. Trusted Publishing proves which workflow uploaded a package, not that a human meant to release it. A bot with push rights and an unprotected environment is a release key. My publish jobs now wait for my approval.",
+  "sources": [
+    {
+      "name": "JFrog Security Research: Official Milvus SDK on PyPI hijacked",
+      "url": "https://research.jfrog.com/post/pymilvus-pypi-compromise/"
+    },
+    {
+      "name": "Endor Labs: pymilvus 3.0.6 reached PyPI through the project's own merge bot and release workflow",
+      "url": "https://www.endorlabs.com/learn/pymilvus-3-0-6-a-credential-stealer-reached-pypi-through-the-projects-own-merge-bot-and-release-workflow"
+    },
+    {
+      "name": "Cloud Security Alliance: PyMilvus 3.0.6, a trusted release pipeline turned against its users",
+      "url": "https://labs.cloudsecurityalliance.org/research/csa-research-note-pymilvus-release-pipeline-compromise-20261/"
+    },
+    {
+      "name": "SafeDep: pymilvus 3.0.6 compromised on PyPI",
+      "url": "https://safedep.io/blog/pymilvus-pypi-compromise"
+    },
+    {
+      "name": "Ostorlab: Malicious pymilvus 3.0.6 on PyPI (GHSA-3qrm-jmpj-x547)",
+      "url": "https://blog.ostorlab.co/pymilvus-malicious-release-ghsa-3qrm-jmpj-x547.html"
+    }
+  ]
+}
