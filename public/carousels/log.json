@@ -359,5 +359,16 @@
       "https://labs.cloudsecurityalliance.org/research/csa-research-note-leaderboardcoup-skills-sh-fake-agent-skill/",
       "https://traictory.com/news/2026-12-22-skills-sh-leaderboardcoup"
     ]
+  },
+  {
+    "date": "2026-12-24",
+    "slug": "pymilvus-pypi-compromise",
+    "title": "The release pipeline shipped the stealer",
+    "file": "2026-12-24-pymilvus-pypi-compromise.pdf",
+    "topic_summary": "pymilvus 3.0.6 PyPI compromise (22 Dec 2026): a commit from the project's CI bot account (sre-ci-robot) added 163 lines to pymilvus/__init__.py, then a v3.0.6 tag/release published it via PyPI Trusted Publishing (no stolen PyPI token). Live ~30 min. Import-time stealer targeting cloud, git and AI coding tool credentials (Claude Code, Codex, Gemini CLI) sent to a bare IP over HTTP; a bug crashed it before sending (0 of 120 Upwind sandbox runs). Last clean 3.0.5; also 3.1.0rc122 on TestPyPI.",
+    "sources": [
+      "https://snyk.io/blog/pymilvus-pypi-compromise-credential-stealer/",
+      "https://thehackernews.com/2026/12/hackers-abuse-pymilvus-release-pipeline.html"
+    ]
   }
 ]
