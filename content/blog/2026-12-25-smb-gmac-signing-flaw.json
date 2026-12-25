@@ -1,0 +1,117 @@
+{
+  "slug": "smb-gmac-signing-flaw",
+  "date": "2026-12-25",
+  "title": "SMB GMAC signing flaw: Samba is fixed, Windows has only workarounds",
+  "seoTitle": "SMB GMAC Signing Flaw CVE-2026-126983: How to Mitigate",
+  "description": "Is SMB signing really protecting your file shares? CVE-2026-126983 lets an on-path attacker forge signed traffic. Who is affected and how to mitigate it.",
+  "tags": [
+    "SMB",
+    "Windows security",
+    "Samba",
+    "Network security",
+    "Cryptography"
+  ],
+  "carousel": "2026-12-25-smb-gmac-signing-flaw.pdf",
+  "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7542084516752887808/",
+  "cover": {
+    "src": "/blog/smb-gmac-signing-flaw/cover.webp",
+    "og": "/blog/smb-gmac-signing-flaw/cover.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Title card: SMB signing can be forged. CVE-2026-126983, AES-128-GMAC nonce reuse. Samba fixed, Windows has workarounds only.",
+    "caption": "The flaw is in how SMB 3.1.1 builds the AES-GMAC nonce, so it hits both Samba and Windows."
+  },
+  "intro": [
+    "When did you last check which algorithm signs your SMB traffic? Most of us turned on \"require signing\", saw the tick in the audit, and moved on. The **SMB GMAC signing flaw**, CVE-2026-126983, is a reason to look again: on SMB 3.1.1 sessions signed with AES-128-GMAC, an attacker who can sit on the network path can recover the signing key material and forge signed SMB traffic.",
+    "Samba shipped fixes on 10 December. Microsoft published advisory ADV260003 on 23 December with three workarounds and no patch yet. I read the Red Hat bug report, the Debian tracker and four detailed write-ups, listed at the end, and this is what I think developers and admins should know."
+  ],
+  "sections": [
+    {
+      "h": "What is the SMB AES-GMAC signing flaw (CVE-2026-126983)?",
+      "ps": [
+        "AES-GMAC is only safe if every message signed with one key gets a unique nonce. SMB 3.1.1 builds that nonce from the 8-byte **message ID**, plus a flag for responses. Red Hat's bug report puts the problem plainly: message IDs are unique on one connection \"and start again on the next connection.\"",
+        "With **SMB Multichannel**, a session can be bound to a second connection. That bind is signed with the existing session key, while the new connection starts its message IDs from low numbers again. Two messages now share a key and a nonce, and that is enough to recover the GMAC hash key and forge later signatures. Forged requests and responses let the attacker read and change files as that session's user.",
+        "Samba had a second path that does not need Multichannel at all: a session-setup error reply, signed with another session's key, copied the attacker's chosen message ID. Microsoft and Red Hat score it CVSS 7.4 (network, high complexity, no privileges, high confidentiality and integrity impact). Samba scores it 8.1 because it also counts availability."
+      ],
+      "image": {
+        "src": "/blog/smb-gmac-signing-flaw/fig-1.webp",
+        "width": 1200,
+        "height": 675,
+        "alt": "Flow diagram in four steps: an SMB 3.1.1 session negotiates AES-128-GMAC, a second connection is bound with the same key, message IDs restart so a nonce repeats, and the attacker recovers the hash key and forges signed traffic",
+        "caption": "The nonce comes from the message ID, and message IDs restart on every new connection."
+      }
+    },
+    {
+      "h": "Which Windows and Samba versions are affected?",
+      "ps": [
+        "On the Samba side, the bug arrived in 4.15.0 in 2021, where AES-128-GMAC became the first entry in the default signing list. Fixed releases are **4.23.14, 4.24.10 and 4.25.3**. Red Hat, Fedora and Debian have shipped patched packages; check your distro tracker, because some older releases were still listed as vulnerable this week.",
+        "On Windows, ADV260003 lists **Windows 11 23H2, 24H2, 25H2, 26H1 and 26H2** and **Windows Server 2022 and 2025**, including Server Core. These are the releases that offer AES-GMAC signing; Windows 10 and Server 2019 never negotiate it. Microsoft says it \"is developing a security update\" and gives no date.",
+        "Samba's fix removes AES-GMAC from signing entirely. As one write-up notes, the nonce problem is baked into how the protocol defines message IDs, so a real fix means changing the protocol, not just the code. A proof of concept has been discussed publicly; no exploitation has been reported."
+      ]
+    },
+    {
+      "h": "How to mitigate the SMB signing flaw on Windows",
+      "ps": [
+        "Microsoft offers three workarounds. Pick one per system, test it, and plan a reboot. The commands below are as reported by ComputingForGeeks and WindowsForum, which quote the advisory:"
+      ],
+      "code": "# Option 1: require SMB encryption (encryption replaces signing)\nSet-SmbServerConfiguration -EncryptData $true -Force\nSet-SmbClientConfiguration -RequireEncryption $true -Force   # Win 11 24H2 / Server 2025+\n\n# Option 2: take AES-GMAC out of the signing list (not on RDMA systems)\nreg add \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\LanmanServer\" /v SigningAlgorithmOrder /t REG_MULTI_SZ /d \"AES_CMAC\\0HMAC_SHA_256\" /f\nreg add \"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\LanmanWorkstation\" /v SigningAlgorithmOrder /t REG_MULTI_SZ /d \"AES_CMAC\\0HMAC_SHA_256\" /f\n\n# Option 3: turn off SMB Multichannel\nSet-SmbServerConfiguration -EnableMultiChannel $false -Force\nSet-SmbClientConfiguration -EnableMultiChannel $false -Force\n\n# Check what you have now\nGet-SmbConnection | Select-Object ServerName, Dialect, Signed, Encrypted",
+      "bullets": [
+        "**Encryption** needs SMB 3.0 or later on both ends; older clients lose access. It is the only option Microsoft supports on SMB over RDMA. On Server 2022 and Windows 11 23H2 the client switch is missing, so encrypt on the server or per share.",
+        "**Removing AES-GMAC** must not be used on RDMA systems: any other signing algorithm there can trigger Bug Check 0x27. Expect slower signing on large transfers.",
+        "**Disabling Multichannel** costs throughput on multi-NIC servers and turns off SMB Direct.",
+        "Limiting port 445 to trusted network segments reduces exposure but does not remove the flaw."
+      ],
+      "image": {
+        "src": "/blog/smb-gmac-signing-flaw/fig-2.webp",
+        "width": 1200,
+        "height": 675,
+        "alt": "Checklist of mitigations: patch Samba to 4.23.14, 4.24.10 or 4.25.3; on Windows require SMB encryption, or remove AES-GMAC with SigningAlgorithmOrder except on RDMA, or disable Multichannel; limit port 445",
+        "caption": "One Windows workaround per system, chosen by whether it uses RDMA and multiple NICs."
+      }
+    },
+    {
+      "h": "How to fix it on Samba and Linux file servers",
+      "ps": [
+        "Upgrade to a fixed release. If you cannot upgrade yet, strip the algorithm in `smb.conf` and restart. The upper case matters; ComputingForGeeks found a lower-case value is silently ignored:"
+      ],
+      "code": "[global]\n    server smb3 signing algorithms = -AES-128-GMAC\n    client smb3 signing algorithms = -AES-128-GMAC\n\n# then confirm the effective value\ntestparm -sv | grep 'smb3 signing algorithms'",
+      "bullets": [
+        "**Watch for a GMAC-only list.** If your config lists only AES-128-GMAC, the upgrade empties it and no SMB2/3 connection can be made. Leave the option unset to get the new default (AES-128-CMAC, HMAC-SHA256), or fix it before you reboot.",
+        "**Clients matter too.** The Samba client uses the same nonce construction, so update hosts that mount shares, not only file servers."
+      ]
+    },
+    {
+      "h": "What to watch next",
+      "ps": [
+        "Watch ADV260003 for the actual Windows update; the next Patch Tuesday is 12 January 2027, but Microsoft has not promised it. Watch for a separate fix for the RDMA crash, which is what blocks the cleanest workaround on fast storage networks. And watch mixed fleets: a patched Samba server no longer offers GMAC, but two unmitigated Windows 11 or Server 2022+ machines will still negotiate it. If you missed it, my [December 2026 Patch Tuesday notes](/blog/december-2026-patch-tuesday) cover what did ship this month."
+      ]
+    }
+  ],
+  "takeaway": "I spend a lot of time in kernel and network code, and this one is a good reminder that a correct cipher can still fail through one bad assumption about uniqueness. \"Signing is on\" was never the whole answer. Today I would check which algorithm each SMB link negotiates, prefer encryption where every client supports it, and keep RDMA hosts on their own plan until Microsoft ships the fix.",
+  "sources": [
+    {
+      "name": "Red Hat Bugzilla 2596947: CVE-2026-126983 Samba SMB3 AES-128-GMAC nonce reuse",
+      "url": "https://bugzilla.redhat.com/show_bug.cgi?id=2596947"
+    },
+    {
+      "name": "Debian security tracker: CVE-2026-126983",
+      "url": "https://security-tracker.debian.org/tracker/CVE-2026-126983"
+    },
+    {
+      "name": "The Hacker News: Microsoft warns of unpatched SMB flaw that defeats signing",
+      "url": "https://thehackernews.com/2026/12/microsoft-warns-of-unpatched-smb-flaw.html"
+    },
+    {
+      "name": "ComputingForGeeks: CVE-2026-126983, check and mitigate the Windows SMB GMAC flaw",
+      "url": "https://computingforgeeks.com/windows-smb-gmac-cve-2026-126983/"
+    },
+    {
+      "name": "WindowsForum: CVE-2026-126983 encryption and Multichannel workarounds",
+      "url": "https://windowsforum.com/news/cve-2026-126983-windows-smb-signing-flaw-unpatched-encryption-and-multichannel-workarounds.458291/"
+    },
+    {
+      "name": "LinuxCompatible: Samba 4.25.3, 4.24.10 and 4.23.14 security update",
+      "url": "https://www.linuxcompatible.org/story/samba-4253-42410-and-42314-security-update-fixes-critical-domaintakeover-and-sessionhijack-flaws/"
+    }
+  ]
+}

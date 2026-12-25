@@ -1,6 +1,16 @@
 {
-  "total": 29,
+  "total": 30,
   "latest": [
+    {
+      "kind": "article",
+      "date": "2026-12-25",
+      "title": "SMB GMAC signing flaw: Samba is fixed, Windows has only workarounds",
+      "description": "Is SMB signing really protecting your file shares? CVE-2026-126983 lets an on-path attacker forge signed traffic. Who is affected and how to mitigate it.",
+      "href": "/blog/smb-gmac-signing-flaw",
+      "cover": "/blog/smb-gmac-signing-flaw/cover.webp",
+      "coverAlt": "Title card: SMB signing can be forged. CVE-2026-126983, AES-128-GMAC nonce reuse. Samba fixed, Windows has workarounds only.",
+      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7542084516752887808/"
+    },
     {
       "kind": "article",
       "date": "2026-12-24",
@@ -20,16 +30,6 @@
       "cover": "/blog/malicious-agent-skills-skills-sh/cover.webp",
       "coverAlt": "Title card: the top-ranked agent skills were malware. About 9,100 fake skills, close to 29% of the skills.sh Hot list on 21 December 2026.",
       "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7541359743496486912/"
-    },
-    {
-      "kind": "article",
-      "date": "2026-12-22",
-      "title": "Fork pull request CI attack: the PR was never merged, its code still ran",
-      "description": "Do you think closing a suspicious pull request keeps its code out of your CI? One account ran code in 9 projects with no merge. Here is how to check yours.",
-      "href": "/blog/fork-pull-request-ci-attack",
-      "cover": "/blog/fork-pull-request-ci-attack/cover.webp",
-      "coverAlt": "Title card: the PR was never merged, its code still ran. 20 fork pull requests against 11 open-source projects on 18 and 19 December 2026.",
-      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7540997355043532800/"
     }
   ]
 }
