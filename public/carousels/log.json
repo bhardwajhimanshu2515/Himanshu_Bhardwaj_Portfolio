@@ -370,5 +370,18 @@
       "https://snyk.io/blog/pymilvus-pypi-compromise-credential-stealer/",
       "https://thehackernews.com/2026/12/hackers-abuse-pymilvus-release-pipeline.html"
     ]
+  },
+  {
+    "date": "2026-12-25",
+    "slug": "smb-gmac-signing-flaw",
+    "title": "SMB signing can be forged. Windows has no patch yet.",
+    "file": "2026-12-25-smb-gmac-signing-flaw.pdf",
+    "topic_summary": "SMB AES-128-GMAC signing flaw CVE-2026-126983 (CVSS 7.4 per Red Hat): the GMAC nonce comes from the SMB2 message ID, which restarts when a session is bound to a new connection (Multichannel), so key/nonce reuse leaks the authentication key and lets an on-path attacker forge signed SMB traffic. Samba fixed it 10 Dec 2026 (4.23.14, 4.24.10, 4.25.3); Microsoft published advisory ADV260003 on 23 Dec 2026 for Windows 11 and Server 2022/2025 with workarounds (enforce SMB encryption, remove AES-GMAC from SigningAlgorithmOrder); Windows patch still in development. Public PoC, no exploitation reported.",
+    "sources": [
+      "https://access.redhat.com/security/cve/cve-2026-126983",
+      "https://msrc.microsoft.com/update-guide/vulnerability/ADV260003",
+      "https://breachnews.com/cyber-attacks/microsoft-shares-mitigations-for-unpatched-windows-smb-signing-bypass-flaw/",
+      "https://computingforgeeks.com/windows-smb-gmac-cve-2026-126983/"
+    ]
   }
 ]
