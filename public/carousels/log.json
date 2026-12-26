@@ -383,5 +383,20 @@
       "https://breachnews.com/cyber-attacks/microsoft-shares-mitigations-for-unpatched-windows-smb-signing-bypass-flaw/",
       "https://computingforgeeks.com/windows-smb-gmac-cve-2026-126983/"
     ]
+  },
+  {
+    "date": "2026-12-26",
+    "slug": "linux-548-kernel-cves",
+    "title": "548 Linux kernel CVEs. In one day.",
+    "file": "2026-12-26-linux-548-kernel-cves.pdf",
+    "topic_summary": "Linux kernel published 548 CVE IDs on linux-cve-announce on 22 Dec 2026 (71% more than the previous two weeks combined, no CVSS scores). Headline: CVE-2026-146388, a TUN driver use-after-free present since Linux 3.6 (2012) letting an unprivileged user in a user+network namespace read 8 bytes from any kernel address; fixed in 6.1.196, 6.6.166, 6.12.123, 6.18.69, 7.3.10, 7.4. Also iSCSI target CVE-2026-157425 (pre-login crash, no credentials), perf CVE-2026-157519, TAP CVE-2026-146391. Debian 12/13 security kernels still listed vulnerable on 25 Dec.",
+    "sources": [
+      "https://thehackernews.com/2026/12/548-linux-kernel-cves-land-in-one-day.html",
+      "https://cirt.gy/article/al2026_125-linux-kernel-addresses-548-vulnerabilities-in-one-day-december-23rd-2026/",
+      "https://gbhackers.com/linux-kernel-discloses-548-security-vulnerabilities/",
+      "https://security-tracker.debian.org/tracker/CVE-2026-146388",
+      "https://cvefeed.io/vuln/detail/CVE-2026-146388",
+      "https://docs.kernel.org/process/cve.html"
+    ]
   }
 ]
