@@ -1,0 +1,131 @@
+{
+  "slug": "apache-mina-sshd-six-cves",
+  "date": "2026-12-27",
+  "title": "Apache MINA SSHD fixes six CVEs: what Java teams should do now",
+  "seoTitle": "Apache MINA SSHD CVEs: Six Flaws Fixed in 2.21.0 and M8",
+  "description": "Does your Java app speak SSH through Apache MINA SSHD? Six new CVEs, two scored 8.1, are fixed in 2.21.0 and 3.0.0-M8. Who is affected and what to do.",
+  "tags": [
+    "Apache MINA SSHD",
+    "Java security",
+    "SSH",
+    "Dependency management",
+    "Vulnerability management"
+  ],
+  "carousel": "2026-12-27-apache-mina-sshd-six-cves.pdf",
+  "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7542809294992322560/",
+  "cover": {
+    "src": "/blog/apache-mina-sshd-six-cves/cover.webp",
+    "og": "/blog/apache-mina-sshd-six-cves/cover.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Title card reading Apache MINA SSHD: six new CVEs. Two 8.1 auth flaws, a pre-auth out-of-memory bug, client MITM, SCP and SFTP bugs, fixed in 2.21.0 and 3.0.0-M8.",
+    "caption": "Six advisories landed on 26 December; the fixes shipped in 2.21.0 and 3.0.0-M8."
+  },
+  "intro": [
+    "Do you know which library answers when something connects to the SSH or SFTP port of your Java service? If you never wrote an SSH server, there is a good chance one arrived as a transitive dependency. On 26 December the Apache MINA project published six security advisories for **Apache MINA SSHD**, the pure-Java SSH library, and all six are fixed in **2.21.0** and **3.0.0-M8**.",
+    "Two of them score 8.1 and touch server-side authentication. One is a denial of service an attacker can trigger before logging in. I read the advisory summaries on ZeroHour, two news write-ups and the project's release history, listed at the end. Here is what changed and what I would do about it this week."
+  ],
+  "sections": [
+    {
+      "h": "What are the six Apache MINA SSHD CVEs?",
+      "ps": [
+        "Ranked by CVSS 3.1 score, as given in the advisory summaries:"
+      ],
+      "bullets": [
+        "**CVE-2026-113878 (8.1)**: a missing critical step in **gssapi-with-mic** authentication on the server. It needs low privileges, and it matters only where GSSAPI (Kerberos-style) login is turned on.",
+        "**CVE-2026-145781 (8.1)**: the server accepts repeated service requests for the same service. SecNews reports that each repeat resets the failed-login counter, and that with `CachingPublicKeyAuthenticator` a client could log in with its own key under another user's name.",
+        "**CVE-2026-133125 (7.5)**: a **pre-auth out-of-memory** bug. A malicious client can exhaust server memory without credentials.",
+        "**CVE-2026-124322 (6.5)**: memory exhaustion in server-side **SCP** when the client presents itself as WinSCP. Authenticated; affects 2.5.0 onward.",
+        "**CVE-2026-120321 (6.5)**: a **file handle leak** on an error path in **SFTP**. Authenticated; affects 1.0.0 onward.",
+        "**CVE-2026-147699 (5.9)**: a **client-side** bug. A man-in-the-middle can send channel data to the client before the first key exchange finishes."
+      ],
+      "image": {
+        "src": "/blog/apache-mina-sshd-six-cves/fig-1.webp",
+        "width": 1200,
+        "height": 675,
+        "alt": "List of the six CVEs by score: 8.1 gssapi-with-mic missing step, 8.1 repeated service request resets login limit, 7.5 pre-auth out-of-memory, 6.5 SCP memory exhaustion and SFTP file handle leak, 5.9 client MITM before key exchange",
+        "caption": "Three high, three medium. Only the out-of-memory bug needs no login at all."
+      }
+    },
+    {
+      "h": "Who is affected by the MINA SSHD vulnerabilities?",
+      "ps": [
+        "Every 2.x release before 2.21.0 and every 3.0.0 milestone before M8 is in range for all six; some flaws go back much further (the gssapi-with-mic bug to 0.6.0). The fixed releases were published on GitHub on 17 December, nine days before the advisories, according to Archyde.",
+        "Which bugs actually reach you depends on how you use the library. If your product runs an **embedded SSH or SFTP server**, the two authentication flaws, the pre-auth memory bug and the SCP and SFTP bugs are the ones to care about. If your code only uses MINA SSHD as a **client**, for example to push files to a partner's SFTP server, the main concern is CVE-2026-147699, which needs an attacker on the network path.",
+        "No public exploit or active exploitation has been reported, and Archyde notes none of the six is in the CISA KEV catalog. That gives you time to upgrade calmly, not a reason to skip it."
+      ]
+    },
+    {
+      "h": "How to check if your Java project uses Apache MINA SSHD",
+      "ps": [
+        "The library ships as several modules under the `org.apache.sshd` group: `sshd-core`, `sshd-scp`, `sshd-sftp` and friends. Ask your build tool, because the dependency is often pulled in by something else:"
+      ],
+      "code": "# Maven: show every org.apache.sshd module and who pulls it in\nmvn dependency:tree -Dincludes=org.apache.sshd\n\n# Gradle: search the resolved runtime graph\n./gradlew dependencies --configuration runtimeClasspath | grep org.apache.sshd\n\n# Already-built artifacts: look inside the fat JAR or image\nunzip -l app.jar | grep -i 'sshd-'",
+      "bullets": [
+        "Check every service, not just the one you think has SSH. Admin consoles, Git hosting, SFTP gateways and test harnesses are common homes for an embedded SSH server.",
+        "Look at container images and vendored JARs too. A dependency tree only covers what your build resolves."
+      ]
+    },
+    {
+      "h": "How to upgrade to MINA SSHD 2.21.0 safely",
+      "ps": [
+        "Upgrade is the only fix named in the advisories; I found no vendor-stated workaround. On the 2.x line, move to **2.21.0**. If you are already testing the 3.0 milestones, move to **3.0.0-M8**. Do not jump from 2.x to 3.0.0-M8 just for these fixes: Archyde points out that the 3.0 line is not API-compatible with 2.x.",
+        "Keep every `sshd-*` module on the same version. Mixing `sshd-core` 2.21.0 with an older `sshd-sftp` is an easy way to get odd runtime errors, and it leaves the SFTP bug unfixed. In Maven, a single version property or a `dependencyManagement` entry for each module keeps them in step, including the ones that arrive transitively."
+      ],
+      "code": "<properties>\n  <sshd.version>2.21.0</sshd.version>\n</properties>\n<dependencyManagement>\n  <dependencies>\n    <dependency>\n      <groupId>org.apache.sshd</groupId>\n      <artifactId>sshd-core</artifactId>\n      <version>${sshd.version}</version>\n    </dependency>\n    <!-- repeat for sshd-common, sshd-scp, sshd-sftp ... -->\n  </dependencies>\n</dependencyManagement>",
+      "image": {
+        "src": "/blog/apache-mina-sshd-six-cves/fig-2.webp",
+        "width": 1200,
+        "height": 675,
+        "alt": "Four-step flow: find org.apache.sshd with mvn dependency:tree or gradle dependencies, upgrade 2.x to 2.21.0 or 3.x milestones to 3.0.0-M8, check every sshd module is on one version, watch logs for repeated service requests and memory spikes",
+        "caption": "Find it, bump it, verify it, then keep an eye on the logs."
+      },
+      "bullets": [
+        "Until the upgrade ships, limit who can reach the SSH port and watch the JVM's memory and your auth logs. SecNews suggests looking for repeated service requests and bursts of failed logins.",
+        "If you do not need GSSAPI or SCP, check that they are not enabled. Code you do not run cannot hurt you."
+      ]
+    },
+    {
+      "h": "What to watch next for MINA SSHD",
+      "ps": [
+        "This is not the first batch this year. The GitHub release notes for 2.20.0 list security fixes announced on 29 September, including an authentication bypass, and Debian's 2.20.1 package lists the same set. Two rounds in three months tells me SSH libraries are getting real attention from researchers, so I would subscribe to the project's announcements and make MINA SSHD upgrades routine instead of a fire drill.",
+        "Also watch your distro. Debian ships the library as `libmina-sshd-java`, so a system-installed copy needs its own update. And 3.0.0-M8 adds ML-KEM and ML-DSA support, which fits the shift I wrote about in [Big Tech's move to post-quantum cryptography](/blog/big-tech-post-quantum-cryptography)."
+      ]
+    }
+  ],
+  "takeaway": "As someone who maintains packages other people depend on, I know how invisible a transitive dependency can be until it has a CVE. SSH is a front door, and a library like MINA SSHD often sits behind it without anyone on the team remembering it is there. Today I would run the dependency tree on every Java service, move all sshd modules to 2.21.0 together, and turn off GSSAPI and SCP wherever nobody uses them.",
+  "sources": [
+    {
+      "name": "ZeroHour: CVE-2026-113878, missing step in gssapi-with-mic authentication",
+      "url": "https://zerohour.day/item/9c965bbbcbf27a6c327a3b1db16a6bd8c189fdde"
+    },
+    {
+      "name": "ZeroHour: CVE-2026-145781, server accepts multiple service requests",
+      "url": "https://zerohour.day/item/4b9dbe54d6e18bab1c34456f5188e0f73228dbaa"
+    },
+    {
+      "name": "ZeroHour: CVE-2026-147699, improper client-side authentication",
+      "url": "https://zerohour.day/item/61ff24bc3a5194215969eed9977569708a0be45d"
+    },
+    {
+      "name": "ZeroHour: CVE-2026-120321, file handle leak in SFTP",
+      "url": "https://zerohour.day/item/81eb33f9d56d71df28fbaff93601262a09f6de80"
+    },
+    {
+      "name": "Archyde: Apache fixes six SSHD vulnerabilities in version 2.21.0",
+      "url": "https://www.archyde.com/apache-software-foundation-fixes-six-sshd-vulnerabilities-version-2/"
+    },
+    {
+      "name": "SecNews: MINA SSHD, 6 vulnerabilities, 2 critical (Greek)",
+      "url": "https://www.secnews.gr/762151/mina-sshd-eupatheies-auth-bypass/"
+    },
+    {
+      "name": "Apache MINA SSHD releases on GitHub",
+      "url": "https://www.github.com/apache/mina-sshd/releases"
+    },
+    {
+      "name": "Debian tracker: libmina-sshd-java 2.20.1-1 accepted into unstable",
+      "url": "https://tracker.debian.org/news/1819856/accepted-libmina-sshd-java-2201-1-source-into-unstable/"
+    }
+  ]
+}

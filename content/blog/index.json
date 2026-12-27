@@ -1,6 +1,26 @@
 {
-  "total": 30,
+  "total": 32,
   "latest": [
+    {
+      "kind": "article",
+      "date": "2026-12-27",
+      "title": "Apache MINA SSHD fixes six CVEs: what Java teams should do now",
+      "description": "Does your Java app speak SSH through Apache MINA SSHD? Six new CVEs, two scored 8.1, are fixed in 2.21.0 and 3.0.0-M8. Who is affected and what to do.",
+      "href": "/blog/apache-mina-sshd-six-cves",
+      "cover": "/blog/apache-mina-sshd-six-cves/cover.webp",
+      "coverAlt": "Title card reading Apache MINA SSHD: six new CVEs. Two 8.1 auth flaws, a pre-auth out-of-memory bug, client MITM, SCP and SFTP bugs, fixed in 2.21.0 and 3.0.0-M8.",
+      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7542809294992322560/"
+    },
+    {
+      "kind": "carousel",
+      "date": "2026-12-26",
+      "title": "548 Linux kernel CVEs. In one day.",
+      "description": "",
+      "href": "/carousels/2026-12-26-linux-548-kernel-cves.pdf",
+      "cover": null,
+      "coverAlt": "",
+      "linkedin": null
+    },
     {
       "kind": "article",
       "date": "2026-12-25",
@@ -10,26 +30,6 @@
       "cover": "/blog/smb-gmac-signing-flaw/cover.webp",
       "coverAlt": "Title card: SMB signing can be forged. CVE-2026-126983, AES-128-GMAC nonce reuse. Samba fixed, Windows has workarounds only.",
       "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7542084516752887808/"
-    },
-    {
-      "kind": "article",
-      "date": "2026-12-24",
-      "title": "pymilvus PyPI compromise: the project's own release pipeline shipped a stealer",
-      "description": "Is Trusted Publishing safe if your CI bot is compromised? pymilvus 3.0.6 says no. What the stealer took, who is affected, and how to check your setup.",
-      "href": "/blog/pymilvus-pypi-compromise",
-      "cover": "/blog/pymilvus-pypi-compromise/cover.webp",
-      "coverAlt": "Title card: pymilvus 3.0.6, the release pipeline shipped the stealer. No stolen PyPI token: a CI bot, a release and Trusted Publishing.",
-      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7541722138223951873/"
-    },
-    {
-      "kind": "article",
-      "date": "2026-12-23",
-      "title": "Malicious agent skills topped skills.sh: what LeaderboardCoup did",
-      "description": "Did you pick an agent skill for its skills.sh rank? About 9,100 fakes gamed that ranking to drop an infostealer. Here is how to check your own setup.",
-      "href": "/blog/malicious-agent-skills-skills-sh",
-      "cover": "/blog/malicious-agent-skills-skills-sh/cover.webp",
-      "coverAlt": "Title card: the top-ranked agent skills were malware. About 9,100 fake skills, close to 29% of the skills.sh Hot list on 21 December 2026.",
-      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7541359743496486912/"
     }
   ]
 }
