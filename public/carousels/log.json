@@ -398,5 +398,19 @@
       "https://cvefeed.io/vuln/detail/CVE-2026-146388",
       "https://docs.kernel.org/process/cve.html"
     ]
+  },
+  {
+    "date": "2026-12-27",
+    "slug": "apache-mina-sshd-six-cves",
+    "title": "Your Java SSH server just got 6 new CVEs",
+    "file": "2026-12-27-apache-mina-sshd-six-cves.pdf",
+    "topic_summary": "Apache MINA SSHD advisories (posted 26 Dec 2026 on oss-security by the Apache MINA project): six CVEs fixed in 2.21.0 and 3.0.0-M8 (released 17 Dec). Worst: CVE-2026-113878 gssapi-with-mic missing auth step (8.1, only if Kerberos login enabled) and CVE-2026-145781 repeated service request resets the failed-login counter (8.1); CVE-2026-133125 pre-auth OOM DoS (7.5); client-side MITM CVE-2026-147699 (5.9); SCP memory exhaustion CVE-2026-124322 and SFTP file-handle leak CVE-2026-120321 (6.5, authenticated). No public exploit reported.",
+    "sources": [
+      "https://seclists.org/oss-sec/2026/q4/1343",
+      "https://dev.to/dohyeontech/one-service-request-resets-the-login-limit-apache-mina-sshd-2210-fixes-six-cves-4gge",
+      "https://vuln.today/cve/CVE-2026-113878",
+      "https://zerohour.day/item/4b9dbe54d6e18bab1c34456f5188e0f73228dbaa",
+      "https://cybersecuritytracker.ai/archive/2026-12-26/"
+    ]
   }
 ]
