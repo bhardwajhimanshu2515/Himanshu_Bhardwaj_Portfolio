@@ -1,0 +1,113 @@
+{
+  "slug": "anacron-root-backdoor",
+  "date": "2026-12-28",
+  "title": "Anacron backdoor CVE-2026-159651: a year of hidden root access",
+  "seoTitle": "Anacron Backdoor CVE-2026-159651: Who Is Affected, Fixes",
+  "description": "When did you last read the code behind a package you trust? A root backdoor sat in Debian's anacron for a year. Who is affected and how to check and fix.",
+  "tags": [
+    "Anacron",
+    "Linux security",
+    "Supply-chain security",
+    "Debian",
+    "Ubuntu"
+  ],
+  "carousel": "2026-12-28-anacron-root-backdoor.pdf",
+  "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7543171679909507072/",
+  "cover": {
+    "src": "/blog/anacron-root-backdoor/cover.webp",
+    "og": "/blog/anacron-root-backdoor/cover.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Title card reading Anacron backdoor: root access hidden for a year. CVE-2026-159651, anacron 2.3-46 to 2.3-53, update to the fixed build.",
+    "caption": "The backdoor shipped in Debian's anacron packaging from December 2025 until it was reverted on 24 December 2026."
+  },
+  "intro": [
+    "When did you last read the source of a package you install without thinking, like the scheduler that runs your daily cron jobs on a laptop? For about a year, Debian's **anacron** package carried a hidden **root backdoor**, tracked as **CVE-2026-159651**, and it reached Debian testing, Ubuntu 26.10 and Kali rolling before anyone noticed.",
+    "Google Security found it while auditing Debian packages, reported it to Debian on 23 December and disclosed it on oss-security on 24 December. I read Tenable's FAQ, BleepingComputer, Linuxiac and The Hacker News, listed at the end. Here is how the anacron backdoor works, who is affected and what I would check today."
+  ],
+  "sections": [
+    {
+      "h": "What is the anacron backdoor (CVE-2026-159651)?",
+      "ps": [
+        "Anacron runs periodic jobs on machines that are not always on, so a daily job still runs when you open the laptop the next morning. In a typical system-wide setup it runs as root, which is what made it a good hiding place.",
+        "In November 2025 a contributor filed a Debian feature request asking anacron to detect changed job scripts. The same contributor then wrote the code, and it landed in Debian's packaging as version **2.3-46** in December 2025. Tenable notes the original upstream project is no longer maintained, so the change went straight into Debian's package. The commit message sounded harmless: an option to hash job scripts before running them.",
+        "Inside that feature sat the backdoor. CVSS 3.1 scores it **7.0**, because using it needs local access, not a network connection."
+      ]
+    },
+    {
+      "h": "How does the anacron backdoor work?",
+      "ps": [
+        "According to the disclosure, as quoted by The Hacker News and BleepingComputer, the code is spread across anacron's config parsing, hash checking, job launching and email functions, and a separate change hides the job from anacron's log output. The chain looks like this:"
+      ],
+      "bullets": [
+        "When anacron launches jobs, it looks for a file named `/tmp/anacron-XXXXXXX` that is **exactly 4 KB**.",
+        "It decodes a Base64 string hidden inside an error message, which turns into an expected SHA-256 hash.",
+        "If the hash of the `/tmp` file matches, anacron runs the file's contents through its email notification feature, **as root**.",
+        "Google's test ran a root command without any legitimate scheduled job configured."
+      ],
+      "image": {
+        "src": "/blog/anacron-root-backdoor/fig-1.webp",
+        "width": 1200,
+        "height": 675,
+        "alt": "Four-step flow: a 4 KB file is dropped in /tmp with a set name, anacron launches its jobs as root, it checks the file's SHA-256 against a hash hidden in an error message, and on a match runs the contents as root through the mail feature",
+        "caption": "The trigger needs a local file with the right hash; the payload then runs with root rights."
+      }
+    },
+    {
+      "h": "Which Linux distributions are affected?",
+      "ps": [
+        "The affected range is anacron **2.3-46 through 2.3-53**. Tenable, BleepingComputer and Linuxiac agree on the main list:"
+      ],
+      "bullets": [
+        "**Affected:** Debian testing and unstable, Ubuntu 26.10 (2.3-50ubuntu1, installed by default on the desktop images), Ubuntu 27.04 development builds and Kali rolling. Tenable also lists Raspbian testing and SparkyLinux Rolling.",
+        "**Not affected:** Debian 12 and 13 stable, Ubuntu 24.04 LTS and Ubuntu 26.04 LTS. Tenable says Ubuntu's server, WSL and cloud images for 26.10 do not list anacron.",
+        "**Fixed in:** `2.3-53.1` for Debian testing, unstable, Kali and Devuan testing; `2.3-50ubuntu1.1` for Ubuntu 26.10 (USN-9926-1, 25 December); `2.3-53.1ubuntu1` for Ubuntu 27.04."
+      ],
+      "image": {
+        "src": "/blog/anacron-root-backdoor/fig-2.webp",
+        "width": 1200,
+        "height": 675,
+        "alt": "List of who is affected: Debian testing and unstable, Ubuntu 26.10 desktop, Kali rolling; not affected: Debian 12 and 13, Ubuntu 24.04 and 26.04 LTS; fixed in 2.3-53.1 and 2.3-50ubuntu1.1",
+        "caption": "Stable and LTS users are clear. Rolling and interim releases need the update."
+      }
+    },
+    {
+      "h": "How to check if your system has the anacron backdoor",
+      "ps": [
+        "Start with the installed version. If the Installed line shows `(none)`, anacron is not on the machine. On Ubuntu 26.10 the only visible difference between the bad and the fixed build is the `.1` at the end, so read it carefully."
+      ],
+      "code": "# What version is installed?\napt-cache policy anacron\n\n# Update and install the fixed build\nsudo apt update && sudo apt install --only-upgrade anacron\n\n# Confirm: 2.3-53.1 (Debian/Kali) or 2.3-50ubuntu1.1 (Ubuntu 26.10)\napt-cache policy anacron\n\n# Look for 4096-byte files named anacron-* in /tmp and hash them\nfind /tmp -maxdepth 1 -name 'anacron-*' -size 4096c -exec sha256sum {} +",
+      "bullets": [
+        "BleepingComputer and The Hacker News publish the expected payload hash: `d7f2db3b224f3a5fe4365534d3c64bbf893f5329beabd698d3c65fb93964d01d`. A file in `/tmp` with that hash is a strong sign someone tried to use it.",
+        "An empty `/tmp` proves little. Tenable points out an attacker can delete the file, and the backdoor hides its job from anacron's logs.",
+        "Updating removes the backdoor, but it does not tell you whether it was used. If untrusted users or exposed services could write to `/tmp` on an affected machine, treat it as a compromise review."
+      ]
+    },
+    {
+      "h": "What the anacron backdoor teaches about supply-chain security",
+      "ps": [
+        "No exploitation in the wild has been reported, and nobody has said who was behind it. Google presumes the payload was a stager for more code. The comparison everyone reaches for is xz-utils in 2024. Tenable draws the line clearly: xz could allow remote command execution over SSH, while anacron needs a matching file placed on the box first. Neither reached a Debian stable release.",
+        "The pattern still worries me more than the score. A feature request, then a patch from the same person, then acceptance into a distro package whose upstream had gone quiet. That is the same trust gap I wrote about in [the PyMilvus PyPI compromise](/blog/pymilvus-pypi-compromise), just at the distro layer. And unlike an honest bug such as the [glibc local root flaw](/blog/glibc-output-charset-root-bug), this path to root was put there on purpose and disguised as a feature."
+      ]
+    }
+  ],
+  "takeaway": "As a Linux kernel contributor I am used to patches getting several pairs of eyes, and this story shows what happens when a package has no active upstream and only one. Today I would run `apt-cache policy anacron` on every Debian testing, Ubuntu 26.10 and Kali machine I own, install the fixed build, and check `/tmp` for that 4 KB file. Then I would list the packages I depend on whose upstream is unmaintained, because that is where the next one will hide.",
+  "sources": [
+    {
+      "name": "Tenable: CVE-2026-159651 FAQ about the anacron supply chain backdoor",
+      "url": "https://tenable.com/blog/cve-2026-159651-frequently-asked-questions-about-the-anacron-supply-chain-backdoor"
+    },
+    {
+      "name": "BleepingComputer: Google finds year-old Anacron backdoor affecting Debian, Ubuntu, Kali Linux",
+      "url": "https://bleepingcomputer.com/news/security/google-finds-year-old-anacron-backdoor-affecting-debian-ubuntu-kali-linux"
+    },
+    {
+      "name": "The Hacker News: Google uncovers Linux backdoor hidden in anacron",
+      "url": "https://thehackernews.com/2026/12/google-uncovers-linux-backdoor-hidden.html"
+    },
+    {
+      "name": "Linuxiac: Year-old backdoor discovered in anacron packages shipped by Debian, Ubuntu",
+      "url": "https://linuxiac.com/year-old-backdoor-discovered-in-anacron-packages-shipped-by-debian-ubuntu/"
+    }
+  ]
+}

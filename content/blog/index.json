@@ -1,6 +1,16 @@
 {
-  "total": 32,
+  "total": 33,
   "latest": [
+    {
+      "kind": "article",
+      "date": "2026-12-28",
+      "title": "Anacron backdoor CVE-2026-159651: a year of hidden root access",
+      "description": "When did you last read the code behind a package you trust? A root backdoor sat in Debian's anacron for a year. Who is affected and how to check and fix.",
+      "href": "/blog/anacron-root-backdoor",
+      "cover": "/blog/anacron-root-backdoor/cover.webp",
+      "coverAlt": "Title card reading Anacron backdoor: root access hidden for a year. CVE-2026-159651, anacron 2.3-46 to 2.3-53, update to the fixed build.",
+      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7543171679909507072/"
+    },
     {
       "kind": "article",
       "date": "2026-12-27",
@@ -20,16 +30,6 @@
       "cover": null,
       "coverAlt": "",
       "linkedin": null
-    },
-    {
-      "kind": "article",
-      "date": "2026-12-25",
-      "title": "SMB GMAC signing flaw: Samba is fixed, Windows has only workarounds",
-      "description": "Is SMB signing really protecting your file shares? CVE-2026-126983 lets an on-path attacker forge signed traffic. Who is affected and how to mitigate it.",
-      "href": "/blog/smb-gmac-signing-flaw",
-      "cover": "/blog/smb-gmac-signing-flaw/cover.webp",
-      "coverAlt": "Title card: SMB signing can be forged. CVE-2026-126983, AES-128-GMAC nonce reuse. Samba fixed, Windows has workarounds only.",
-      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7542084516752887808/"
     }
   ]
 }
