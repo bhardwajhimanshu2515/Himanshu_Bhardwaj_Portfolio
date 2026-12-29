@@ -427,5 +427,18 @@
       "https://app.opencve.io/cve/CVE-2026-159651",
       "https://ubuntu.com/security/notices/USN-9926-1"
     ]
+  },
+  {
+    "date": "2026-12-29",
+    "slug": "vim-modeline-command-execution",
+    "title": "Open a text file in Vim. Run someone's command.",
+    "file": "2026-12-29-vim-modeline-command-execution.pdf",
+    "topic_summary": "Vim CVE-2026-160591 (GHSA-f7c2-f595-5frh, CVSS 8.5, published 27 Dec 2026): a modeline could set terminal key codes even with 'modelinestrict', so a crafted file turns the terminal's automatic replies (cursor-position, focus events) into key presses that run commands when the file is opened in terminal Vim on Unix-like systems. Fixed in patch 9.2.1608; 9.2.1611+ includes all six fixes in the batch. Tags files reach the same gap via the sandbox even with modelines off. gVim unaffected; no attacks reported.",
+    "sources": [
+      "https://github.com/vim/vim/security/advisories/GHSA-f7c2-f595-5frh",
+      "https://github.com/vim/vim/commit/d94aed75ce6b32b93d5f76e8a748ae1fd93ef268",
+      "https://thehackernews.com/2026/12/vim-flaw-can-run-commands-when-users.html",
+      "https://notcve.org/cve/CVE-2026-160591"
+    ]
   }
 ]
