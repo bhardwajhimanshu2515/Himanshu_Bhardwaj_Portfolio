@@ -1,0 +1,117 @@
+{
+  "slug": "vim-modeline-command-execution",
+  "date": "2026-12-29",
+  "title": "Vim modeline flaw CVE-2026-160591: opening a file can run commands",
+  "seoTitle": "Vim Modeline Vulnerability CVE-2026-160591: Check and Fix",
+  "description": "Would you think twice before opening a text file in Vim? A modeline flaw let a crafted file run commands in terminal Vim. Who is affected and how to fix.",
+  "tags": [
+    "Vim",
+    "Linux security",
+    "Command injection",
+    "Developer tools"
+  ],
+  "carousel": "2026-12-29-vim-modeline-command-execution.pdf",
+  "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7543534068630740992/",
+  "cover": {
+    "src": "/blog/vim-modeline-command-execution/cover.webp",
+    "og": "/blog/vim-modeline-command-execution/cover.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Title card reading Vim modeline flaw: open a file, run a command. CVE-2026-160591, CVSS 8.5, fixed in Vim patch 9.2.1608.",
+    "caption": "CVE-2026-160591 was published on 27 December 2026 and is fixed in Vim patch 9.2.1608."
+  },
+  "intro": [
+    "Have you ever cloned a repo and typed `vim README` without a second thought? Until patch 9.2.1608, that habit had a catch: a **Vim modeline vulnerability**, tracked as **CVE-2026-160591**, let a crafted file run commands when you opened it in terminal Vim on Linux or another Unix-like system.",
+    "It was published on 27 December 2026 with a CVSS 4.0 score of **8.5 (High)**. I read the CVE records on cvefeed, ThreatInt and SecurityOnline's write-up of the Vim advisory, listed at the end. Here is how the bug works, who is affected and what I would do today."
+  ],
+  "sections": [
+    {
+      "h": "What is the Vim modeline vulnerability (CVE-2026-160591)?",
+      "ps": [
+        "A modeline is a comment near the top or bottom of a file that sets Vim options for that file, such as tab width. It is handy, and it has a long history of security bugs, so Vim restricts what a modeline may set. The `'modelinestrict'` option tightens that further.",
+        "The gap: a **terminal key code** (a `t_xx` option or a `<key>` name such as `<F9>`) could be set from a modeline, and inside Vim's sandbox, even with `'modelinestrict'` on. Vim's own `:help :set-termcap` says those options cannot be set from a modeline or in the sandbox, so the code and the documentation disagreed.",
+        "SecurityOnline traces the cause to `validate_opt_idx()` in `src/option.c`. Key codes have a negative option index, so both the modeline check and the sandbox check were skipped. The sandbox check also only rejects options flagged `P_SECURE`, and key codes are not."
+      ]
+    },
+    {
+      "h": "How does a text file run commands in Vim?",
+      "ps": [
+        "The clever part is that the attacker never needs you to press a key. Terminals send some replies on their own. When Vim starts it asks the terminal where the cursor is, and the terminal answers with an escape sequence. A terminal with focus reporting also sends a sequence when the window gains or loses focus.",
+        "If a modeline remaps a key code so that those reply bytes count as typed keys, the terminal's answer becomes input. In the advisory's example the injected keys are `Y@\"`, which yanks a line and then executes it as a command. The line can be part of the same file."
+      ],
+      "image": {
+        "src": "/blog/vim-modeline-command-execution/fig-1.webp",
+        "width": 1200,
+        "height": 675,
+        "alt": "Four-step flow: a crafted file carries a modeline that sets a terminal key code, terminal Vim opens it and asks for the cursor position, the terminal's automatic reply is read as key presses, and those keys run a command from the file",
+        "caption": "The victim only opens the file; the terminal's own reply supplies the key presses."
+      },
+      "bullets": [
+        "**At startup:** the reply to the cursor position request is mapped to characters.",
+        "**While Vim is running:** focus reporting replies can be abused the same way.",
+        "**Tags files:** through the same sandbox gap, commands in a tags file can reach it even with `'nomodeline'` set."
+      ]
+    },
+    {
+      "h": "Who is affected by CVE-2026-160591?",
+      "ps": [
+        "Every Vim release before patch **9.2.1608**, under these conditions described in the advisory:"
+      ],
+      "bullets": [
+        "**Terminal Vim on a Unix-like system**, in a terminal that answers the cursor position request. SecurityOnline says it works in the default configuration for terminal Vim.",
+        "**Modelines enabled**, which is the default for a non-root user. Vim turns modelines off by default only for root.",
+        "**You open the file.** The CVSS vector is local with passive user interaction (`AV:L`, `UI:P`), so this is not a network worm. The risk is any file you did not write: a cloned repo, an extracted archive, a downloaded log.",
+        "**Not affected:** the GUI version (gVim), per the advisory."
+      ],
+      "image": {
+        "src": "/blog/vim-modeline-command-execution/fig-2.webp",
+        "width": 1200,
+        "height": 675,
+        "alt": "List of who is affected: terminal Vim before patch 9.2.1608 on Unix-like systems with modelines on, the default for non-root users; tags files reach the gap even with modelines off; gVim not affected; fix is patch 9.2.1608",
+        "caption": "The fix is patch 9.2.1608. Turning modelines off helps but does not close the tags path."
+      }
+    },
+    {
+      "h": "How to check your Vim version and fix it",
+      "ps": [
+        "The fix rejects any attempt to set a key code from a modeline or in the sandbox. Check whether your build has it, then update through your package manager or build from source."
+      ],
+      "code": "# Shows the version and the \"Included patches\" range\nvim --version | head -3\n\n# Prints 1 if your build has the fix, 0 if not\nvim -es '+verbose echo has(\"patch-9.2.1608\")' '+qa!' ; echo\n\n# Until you can update, turn modelines off in ~/.vimrc\nset nomodeline",
+      "bullets": [
+        "Distribution packages often backport fixes without raising the patch number, so read your distro's advisory for its fixed package version.",
+        "`set nomodeline` blocks the file path, but the advisory notes tags files can reach the gap even then. Do not load tags files from code you do not trust until you update.",
+        "cvefeed lists public proof-of-concept repositories created on 27 and 28 December, so the details are out. No confirmed exploitation has been reported."
+      ]
+    },
+    {
+      "h": "Why Vim modeline security keeps coming back",
+      "ps": [
+        "This is not the first modeline escape this year. In March, **CVE-2026-34982** let a modeline bypass the sandbox through options missing the right flags, fixed in patch 9.2.0276. On 18 December the Vim project fixed six medium-severity bugs in patches 9.2.1540 to 9.2.1545, including Ex command execution through newlines in tags file names. Credit for this one goes to the reporter raster0x2a.",
+        "The pattern is the same one I keep writing about: content we treat as passive turns out to be input. A pull request that never merged still ran code in CI, as in [the fork pull request CI attack](/blog/fork-pull-request-ci-attack), and here a text file talks to your terminal. Editors, terminals and tags files form a chain where each link trusts the next."
+      ]
+    }
+  ],
+  "takeaway": "Kernel work means opening patches and logs from strangers in terminal Vim, so this one hit close. Today I would run the `has(\"patch-9.2.1608\")` check on every machine I use, update anywhere it prints 0, and keep `set nomodeline` in my `.vimrc` for good. Modelines save a few keystrokes; they are not worth a class of bugs that keeps returning.",
+  "sources": [
+    {
+      "name": "SecurityOnline: CVE-2026-160591 Vim analysis",
+      "url": "https://securityonline.info/cve-watchtower/cve-2026-160591/"
+    },
+    {
+      "name": "cvefeed: CVE-2026-160591",
+      "url": "https://cvefeed.io/vuln/detail/CVE-2026-160591"
+    },
+    {
+      "name": "ThreatInt: CVE-2026-160591",
+      "url": "https://cve.threatint.com/CVE/CVE-2026-160591"
+    },
+    {
+      "name": "oss-security: Vim security advisories for patches 9.2.1540 to 9.2.1545",
+      "url": "https://www.openwall.com/lists/oss-security/2026/12/18/4"
+    },
+    {
+      "name": "Cyber Security News: Vim modeline bypass vulnerability (CVE-2026-34982)",
+      "url": "https://cybersecuritynews.com/vim-modeline-bypass-vulnerability/amp/"
+    }
+  ]
+}

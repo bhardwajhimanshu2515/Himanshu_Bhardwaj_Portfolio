@@ -1,6 +1,16 @@
 {
-  "total": 33,
+  "total": 34,
   "latest": [
+    {
+      "kind": "article",
+      "date": "2026-12-29",
+      "title": "Vim modeline flaw CVE-2026-160591: opening a file can run commands",
+      "description": "Would you think twice before opening a text file in Vim? A modeline flaw let a crafted file run commands in terminal Vim. Who is affected and how to fix.",
+      "href": "/blog/vim-modeline-command-execution",
+      "cover": "/blog/vim-modeline-command-execution/cover.webp",
+      "coverAlt": "Title card reading Vim modeline flaw: open a file, run a command. CVE-2026-160591, CVSS 8.5, fixed in Vim patch 9.2.1608.",
+      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7543534068630740992/"
+    },
     {
       "kind": "article",
       "date": "2026-12-28",
@@ -20,16 +30,6 @@
       "cover": "/blog/apache-mina-sshd-six-cves/cover.webp",
       "coverAlt": "Title card reading Apache MINA SSHD: six new CVEs. Two 8.1 auth flaws, a pre-auth out-of-memory bug, client MITM, SCP and SFTP bugs, fixed in 2.21.0 and 3.0.0-M8.",
       "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7542809294992322560/"
-    },
-    {
-      "kind": "carousel",
-      "date": "2026-12-26",
-      "title": "548 Linux kernel CVEs. In one day.",
-      "description": "",
-      "href": "/carousels/2026-12-26-linux-548-kernel-cves.pdf",
-      "cover": null,
-      "coverAlt": "",
-      "linkedin": null
     }
   ]
 }
