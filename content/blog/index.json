@@ -1,6 +1,16 @@
 {
-  "total": 34,
+  "total": 35,
   "latest": [
+    {
+      "kind": "article",
+      "date": "2026-12-30",
+      "title": "ConfusedTCP (CVE-2026-157840): one forged ICMP error, a remote kernel crash",
+      "description": "Could one forged ICMP packet crash your dual-stack Linux server? ConfusedTCP (CVE-2026-157840) can. Who is affected, which kernels fix it, how to mitigate.",
+      "href": "/blog/confusedtcp-linux-remote-kernel-bug",
+      "cover": "/blog/confusedtcp-linux-remote-kernel-bug/cover.webp",
+      "coverAlt": "Title card reading ConfusedTCP: one forged ICMP error, a remote kernel crash. CVE-2026-157840, fixed in Linux 7.4, 7.3.11 and 6.18.71.",
+      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7543896456903049216/"
+    },
     {
       "kind": "article",
       "date": "2026-12-29",
@@ -20,16 +30,6 @@
       "cover": "/blog/anacron-root-backdoor/cover.webp",
       "coverAlt": "Title card reading Anacron backdoor: root access hidden for a year. CVE-2026-159651, anacron 2.3-46 to 2.3-53, update to the fixed build.",
       "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7543171679909507072/"
-    },
-    {
-      "kind": "article",
-      "date": "2026-12-27",
-      "title": "Apache MINA SSHD fixes six CVEs: what Java teams should do now",
-      "description": "Does your Java app speak SSH through Apache MINA SSHD? Six new CVEs, two scored 8.1, are fixed in 2.21.0 and 3.0.0-M8. Who is affected and what to do.",
-      "href": "/blog/apache-mina-sshd-six-cves",
-      "cover": "/blog/apache-mina-sshd-six-cves/cover.webp",
-      "coverAlt": "Title card reading Apache MINA SSHD: six new CVEs. Two 8.1 auth flaws, a pre-auth out-of-memory bug, client MITM, SCP and SFTP bugs, fixed in 2.21.0 and 3.0.0-M8.",
-      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7542809294992322560/"
     }
   ]
 }

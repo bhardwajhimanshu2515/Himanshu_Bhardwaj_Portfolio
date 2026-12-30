@@ -1,0 +1,118 @@
+{
+  "slug": "confusedtcp-linux-remote-kernel-bug",
+  "date": "2026-12-30",
+  "title": "ConfusedTCP (CVE-2026-157840): one forged ICMP error, a remote kernel crash",
+  "seoTitle": "ConfusedTCP CVE-2026-157840: Linux Kernel Fix and Mitigation",
+  "description": "Could one forged ICMP packet crash your dual-stack Linux server? ConfusedTCP (CVE-2026-157840) can. Who is affected, which kernels fix it, how to mitigate.",
+  "tags": [
+    "Linux kernel",
+    "Network security",
+    "CVE-2026-157840",
+    "TCP/IP"
+  ],
+  "carousel": "2026-12-30-confusedtcp-linux-remote-kernel-bug.pdf",
+  "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7543896456903049216/",
+  "cover": {
+    "src": "/blog/confusedtcp-linux-remote-kernel-bug/cover.webp",
+    "og": "/blog/confusedtcp-linux-remote-kernel-bug/cover.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Title card reading ConfusedTCP: one forged ICMP error, a remote kernel crash. CVE-2026-157840, fixed in Linux 7.4, 7.3.11 and 6.18.71.",
+    "caption": "ConfusedTCP was disclosed on oss-security on 29 December 2026."
+  },
+  "intro": [
+    "When did you last think about the ICMP errors reaching your servers? Probably never: they are the quiet plumbing that tells TCP a packet was too big. **ConfusedTCP**, a Linux kernel bug tracked as **CVE-2026-157840**, turns one of those errors into remote kernel memory corruption on a dual-stack server with an open TCP port, in the default configuration.",
+    "It was disclosed on oss-security on 29 December 2026 by Juan Agustin Niccolini, who fixed it; Hyunwoo Kim found one of the routes first. I read the disclosure, the finder's write-up and three follow-up reports, listed at the end. Here is how it works, who is exposed and what I would do today."
+  ],
+  "sections": [
+    {
+      "h": "What is ConfusedTCP (CVE-2026-157840)?",
+      "ps": [
+        "It is a **type confusion in the IPv4 ICMP error path**. When an IPv4 ICMP error arrives, the kernel looks up the socket it refers to, but it never checked that the socket actually speaks IPv4. An IPv6 socket can match, because IPv6 sockets carry the placeholder address `127.0.0.6` in their IPv4 address fields.",
+        "A forged \"fragmentation needed\" error (type 3, code 4) that quotes `127.0.0.6` to `127.0.0.6` makes the kernel store an IPv4 route (`struct rtable`) in the IPv6 socket's route cache. On the next transmit, IPv6 code treats the 176-byte IPv4 route as a 224-byte `struct rt6_info`, reads a pointer 32 bytes past its end, and uses it for a per-CPU statistics increment. That is an out-of-bounds read followed by a write to an attacker-influenced address."
+      ],
+      "image": {
+        "src": "/blog/confusedtcp-linux-remote-kernel-bug/fig-1.webp",
+        "width": 1200,
+        "height": 675,
+        "alt": "Four-step flow: a spoofed ICMP fragmentation-needed error quotes 127.0.0.6, the kernel matches it to an IPv6 TCP socket, stores an IPv4 route in the IPv6 route cache, and the next send reads past the route and corrupts memory",
+        "caption": "The IPv4 error path never asked whether the matched socket speaks IPv4."
+      }
+    },
+    {
+      "h": "Which Linux servers are affected?",
+      "ps": [
+        "The code goes back to the earliest Git history (2005), and memory corruption has been possible since **v3.6** in 2012. To be exposed, a server needs both IPv4 and IPv6 and an open TCP port. An IPv4-only host is not exposed. The disclosure describes three routes:"
+      ],
+      "bullets": [
+        "**SYN cookie route:** default configuration, about 2^29 guesses (roughly 40 GB of traffic). The attacker's network must allow spoofed source addresses.",
+        "**Hash collision route:** works in any configuration but needs about 2^32 guesses; the finder measured 16.1 hours per server on average.",
+        "**L2TP route:** no guessing, but only for UDP over IPv6 bound to `::` without a peer port, which is not a default setup."
+      ]
+    },
+    {
+      "h": "How serious is it: crash or remote code execution?",
+      "ps": [
+        "The minimum impact is a **kernel panic**. The finder crashed a 4 vCPU Ubuntu 24.04 VM running nginx in 48 minutes over the SYN cookie route. Code execution is harder: per the disclosure it \"requires a way past KASLR that the bug does not provide directly\". The lab demonstration overwrote `core_pattern` in 80 minutes on a Debian 13 cloud kernel with KASLR turned off and the hash collision supplied in advance.",
+        "No proof of concept has been published, and the RCE technique is being held back until the 6.12, 6.6 and 6.1 branches are patched. The finder rates it CVSS 3.1 **8.1**; Computing for Geeks reports Red Hat calls it Important. No exploitation in the wild has been confirmed."
+      ]
+    },
+    {
+      "h": "Which kernel versions fix CVE-2026-157840?",
+      "ps": [
+        "The fix (\"ipv4: ignore ICMP errors for IPv6 sockets that never send IPv4\") landed in **Linux 7.4** on 20 December and in the stable releases **7.3.11** and **6.18.71** on 23 December. It adds checks in `tcp_v4_err`, `udp_err` and `ipv4_sk_update_pmtu` so IPv4 errors are ignored for IPv6-only sockets.",
+        "As of 29 December, the **6.12, 6.6 and 6.1 longterm branches had no fix**, and that is where most production distributions live. Per SecurityOnline and Computing for Geeks on 30 December, Debian 12 and 13 were still vulnerable (sid has 7.3.11-1), Ubuntu was still evaluating, and RHEL-family and Amazon Linux kernels had no fixed build yet."
+      ],
+      "code": "# Your running kernel\nuname -r\n\n# Distro kernels backport fixes, so check the changelog too\nzgrep -i 157840 /usr/share/doc/linux-image-$(uname -r)/changelog.gz   # Debian/Ubuntu\nrpm -q --changelog kernel-core-$(uname -r) | grep -i 157840          # RHEL family"
+    },
+    {
+      "h": "How to mitigate ConfusedTCP until you can patch",
+      "ps": [
+        "The finder gives two stopgaps. The first drops IPv4 \"destination unreachable\" errors that quote `127.0.0.6` (hex `0x7f000006`), which no legitimate traffic should do. Copy it from the finder's page; the oss-security mail garbled the match expression."
+      ],
+      "code": "# Option 1: drop forged ICMP errors quoting 127.0.0.6 (needs xt_u32)\nsudo iptables -I INPUT ! -i lo -p icmp --icmp-type destination-unreachable \\\n  -m u32 --u32 \"0>>22&0x3C@20=0x7f000006\" -j DROP\n\n# Option 2: ignore IPv4 PMTU messages entirely (blocks all three routes)\nsudo sysctl -w net.ipv4.ip_no_pmtu_disc=2",
+      "image": {
+        "src": "/blog/confusedtcp-linux-remote-kernel-bug/fig-2.webp",
+        "width": 1200,
+        "height": 675,
+        "alt": "Checklist: check uname -r against 7.4, 7.3.11 and 6.18.71; drop ICMP errors quoting 127.0.0.6; or set net.ipv4.ip_no_pmtu_disc=2; apply per network namespace and persist across reboots",
+        "caption": "Patch where you can; otherwise filter the forged errors or turn off IPv4 PMTU handling."
+      },
+      "bullets": [
+        "The iptables rule does not cover the L2TP route; the sysctl does, but disabling IPv4 path MTU discovery can slow or hang some connections.",
+        "Both are **per network namespace**: containers with their own reachable IPv4 need them too. Neither survives a reboot, so add them to your firewall config or `/etc/sysctl.d/`.",
+        "Computing for Geeks notes RHEL-family kernels lack `xt_u32` and gives an nftables equivalent matching `@th,160,32 0x7f000006` in a raw prerouting chain."
+      ]
+    },
+    {
+      "h": "Why this bug matters beyond the patch",
+      "ps": [
+        "Two things stand out to me. First, the bug was found twice: Kim's November patch came with a KASAN report but no remote angle and was not applied. Niccolini found the remote routes in December while running LLM-based variant analysis over netdev patches that had KASAN reports. Expect more old networking bugs to surface this way.",
+        "Second, it is another case of the TCP stack trusting state it should verify, like [the Linux TCP port hijack](/blog/linux-tcp-port-hijack) earlier this month. Dual-stack sockets are a compatibility layer, and compatibility layers are where assumptions about \"which protocol is this\" quietly break."
+      ]
+    }
+  ],
+  "takeaway": "I spend a lot of time in kernel code, and the uncomfortable part here is how ordinary the mistake is: one missing family check, live since 2012. If I ran dual-stack servers on 6.12, 6.6 or 6.1 today, I would apply the iptables rule (or the nftables version) in every network namespace, make it persistent, and watch my distro's tracker for the backport rather than wait for the RCE details to go public.",
+  "sources": [
+    {
+      "name": "oss-security: CVE-2026-157840 \"ConfusedTCP\" disclosure",
+      "url": "https://www.openwall.com/lists/oss-security/2026/12/29/9"
+    },
+    {
+      "name": "Juan Agustin Niccolini: ConfusedTCP (CVE-2026-157840) write-up",
+      "url": "https://agus.red/ConfusedTCP"
+    },
+    {
+      "name": "SecurityOnline: ConfusedTCP Linux remote crash explained",
+      "url": "https://securityonline.info/confusedtcp-cve-2026-157840-linux/"
+    },
+    {
+      "name": "Computing for Geeks: check, mitigate and patch CVE-2026-157840",
+      "url": "https://computingforgeeks.com/linux-kernel-cve-2026-157840/"
+    },
+    {
+      "name": "Brandefense: CVE-2026-157840 fix status",
+      "url": "https://brandefense.io/knowledge-hub/vulnerabilities/cve-2026-157840/"
+    }
+  ]
+}
