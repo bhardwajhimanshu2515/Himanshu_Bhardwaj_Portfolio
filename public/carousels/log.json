@@ -440,5 +440,16 @@
       "https://thehackernews.com/2026/12/vim-flaw-can-run-commands-when-users.html",
       "https://notcve.org/cve/CVE-2026-160591"
     ]
+  },
+  {
+    "date": "2026-12-30",
+    "slug": "confusedtcp-linux-remote-kernel-bug",
+    "title": "One forged ICMP error. A remote kernel crash.",
+    "file": "2026-12-30-confusedtcp-linux-remote-kernel-bug.pdf",
+    "topic_summary": "Linux kernel ConfusedTCP CVE-2026-157840 (disclosed 29 Dec 2026 on oss-security by Juan Agustin Niccolini; one route found by Hyunwoo Kim): IPv4 ICMP frag-needed handling stores an IPv4 route in an IPv6 socket, causing out-of-bounds read and per-CPU counter memory corruption. Remote, unauthenticated, default config on dual-stack servers, v3.6 to v7.4. Remote panic shown; RCE only in lab with KASLR off. Fixed in 7.4, 7.3.11, 6.18.71; 6.12/6.6/6.1 unpatched as of 29 Dec. Mitigations: ICMP firewall rule or net.ipv4.ip_no_pmtu_disc=2.",
+    "sources": [
+      "https://www.openwall.com/lists/oss-security/2026/12/29/9",
+      "https://cybersixt.com/originals/confusedtcp-linux-kernel"
+    ]
   }
 ]
