@@ -1,6 +1,16 @@
 {
-  "total": 35,
+  "total": 36,
   "latest": [
+    {
+      "kind": "article",
+      "date": "2026-12-31",
+      "title": "UI-TARS MCP server RCE (CVE-2026-81735): fixed on GitHub, not on npm",
+      "description": "Did you install a UI-TARS MCP server from npm? The CVSS 10 fix sat on GitHub for months. What CVE-2026-81735 does, which versions are safe, what to do now.",
+      "href": "/blog/ui-tars-mcp-server-rce-npm-fix",
+      "cover": "/blog/ui-tars-mcp-server-rce-npm-fix/cover.webp",
+      "coverAlt": "Title card reading UI-TARS MCP server RCE: fixed on GitHub, not on npm. CVE-2026-81735, CVSS 10, fixed on npm on 30 December 2026.",
+      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7544258849508360192/"
+    },
     {
       "kind": "article",
       "date": "2026-12-30",
@@ -20,16 +30,6 @@
       "cover": "/blog/vim-modeline-command-execution/cover.webp",
       "coverAlt": "Title card reading Vim modeline flaw: open a file, run a command. CVE-2026-160591, CVSS 8.5, fixed in Vim patch 9.2.1608.",
       "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7543534068630740992/"
-    },
-    {
-      "kind": "article",
-      "date": "2026-12-28",
-      "title": "Anacron backdoor CVE-2026-159651: a year of hidden root access",
-      "description": "When did you last read the code behind a package you trust? A root backdoor sat in Debian's anacron for a year. Who is affected and how to check and fix.",
-      "href": "/blog/anacron-root-backdoor",
-      "cover": "/blog/anacron-root-backdoor/cover.webp",
-      "coverAlt": "Title card reading Anacron backdoor: root access hidden for a year. CVE-2026-159651, anacron 2.3-46 to 2.3-53, update to the fixed build.",
-      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7543171679909507072/"
     }
   ]
 }

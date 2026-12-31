@@ -1,0 +1,121 @@
+{
+  "slug": "ui-tars-mcp-server-rce-npm-fix",
+  "date": "2026-12-31",
+  "title": "UI-TARS MCP server RCE (CVE-2026-81735): fixed on GitHub, not on npm",
+  "seoTitle": "UI-TARS MCP Server RCE CVE-2026-81735: npm Fix and Steps",
+  "description": "Did you install a UI-TARS MCP server from npm? The CVSS 10 fix sat on GitHub for months. What CVE-2026-81735 does, which versions are safe, what to do now.",
+  "tags": [
+    "MCP security",
+    "CVE-2026-81735",
+    "npm",
+    "Supply-chain security",
+    "AI agents"
+  ],
+  "carousel": "2026-12-31-ui-tars-mcp-npm-fix-gap.pdf",
+  "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7544258849508360192/",
+  "cover": {
+    "src": "/blog/ui-tars-mcp-server-rce-npm-fix/cover.webp",
+    "og": "/blog/ui-tars-mcp-server-rce-npm-fix/cover.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Title card reading UI-TARS MCP server RCE: fixed on GitHub, not on npm. CVE-2026-81735, CVSS 10, fixed on npm on 30 December 2026.",
+    "caption": "The fix for CVE-2026-81735 reached GitHub on 1 July 2026 and npm on 30 December 2026."
+  },
+  "intro": [
+    "When you see \"fixed\" on a CVE, do you check that the fix is in the version you actually install? For the **UI-TARS MCP server** packages from ByteDance, it was not. **CVE-2026-81735** (CVSS 10) let anyone who could reach the server's HTTP port run shell commands on the host. The code was fixed on GitHub in July. The npm packages kept shipping the vulnerable default until 30 December.",
+    "I maintain npm packages and build MCP servers, so this one hit close to home. I read the CVE record on OSV and Tenable, write-ups from Pluto Security and Rescana, and then pulled the npm tarballs myself to confirm what changed. Here is what happened and what I would do today."
+  ],
+  "sections": [
+    {
+      "h": "What is CVE-2026-81735 in the UI-TARS MCP servers?",
+      "ps": [
+        "UI-TARS-desktop shipped MCP servers on npm, including `@agent-infra/mcp-server-commands` and `@agent-infra/mcp-server-filesystem`. Both can run over stdio or over HTTP, and the HTTP mode comes from a shared package, `mcp-http-server`. Its `startServer` used `const HOST = host || '::'`, so when you passed `--port` without `--host`, the server listened on **every interface**, IPv4 and IPv6. Pluto notes the help text claimed the default was localhost.",
+        "There was no authentication either: middleware only ran if the caller supplied some, and the commands and filesystem entry points supplied none. The commands server's `run_command` tool hands its input to `child_process.exec`. Put together, any client that could reach the port could run commands as the server's user. The filesystem server exposed its read and write tools the same way, within its allowed directories.",
+        "VulnCheck, the CNA, published the CVE on 27 August 2026 as CWE-306 (missing authentication), with CVSS 4.0 and 3.1 scores of **10.0**."
+      ],
+      "image": {
+        "src": "/blog/ui-tars-mcp-server-rce-npm-fix/fig-1.webp",
+        "width": 1200,
+        "height": 675,
+        "alt": "Four-step flow: the server is started with --port and no --host, it binds to :: on every interface, a remote client sends an unauthenticated run_command request, and child_process.exec runs it as the server user",
+        "caption": "No host flag plus no authentication turned a local tool server into a remote shell."
+      }
+    },
+    {
+      "h": "Why did npm users keep getting the vulnerable version?",
+      "ps": [
+        "The fix, commit `c2ad42e` (PR #1918), changed the default host to `127.0.0.1` and was merged on 1 July 2026. But no new version went to npm. Per Pluto and Rescana, the commands and filesystem servers (up to 1.2.29) pinned `mcp-http-server` to exactly **1.2.4**, which still bound to `::`. Tenable's summary sums it up: the boundary is \"the commit rather than a release.\"",
+        "Then the repository was archived on 9 November 2026, according to Pluto. Between 27 August and 26 December, Pluto counted about 11,500 downloads of the commands server and 12,700 of the filesystem server. Every one of those installs got the bug, even though the CVE said it was fixed."
+      ]
+    },
+    {
+      "h": "Is CVE-2026-81735 being exploited?",
+      "ps": [
+        "Pluto reports that VulnCheck built a working exploit in September, with no attacks seen then, and has since added the CVE to its Known Exploited Vulnerabilities catalog, dated by public tracking to 26 December. Rescana, writing the same day, did not find a KEV statement on VulnCheck's advisory page, and the CVE was not in CISA's KEV catalog as of 23 December. So treat exploitation as reported by VulnCheck, not confirmed by CISA. Either way, a CVSS 10 bug with a one-request proof of concept does not need much more."
+      ]
+    },
+    {
+      "h": "Which npm versions fix the UI-TARS MCP server bug?",
+      "ps": [
+        "On 30 December 2026 npm got **`mcp-http-server` 1.2.5** and **`@agent-infra/mcp-server-commands` and `@agent-infra/mcp-server-filesystem` 1.2.30**, which depend on 1.2.5. I pulled both `mcp-http-server` tarballs and diffed them: 1.2.4 has `host || '::'` and 1.2.5 has `host || '127.0.0.1'`; the rest of the diff is build output. The commands server's help text now says the default is 127.0.0.1.",
+        "That closes the default network exposure, but not everything. I found no Host or Origin header check in 1.2.5, which fits Pluto's report of a separate **DNS rebinding** issue (GHSA-h392-jwjc-v348, CVSS 9.6) that is still unpatched and has no CVE. And starting the server with `--host 0.0.0.0` still exposes it without authentication."
+      ],
+      "code": "# Which versions do you have? (project and global)\nnpm ls mcp-http-server @agent-infra/mcp-server-commands @agent-infra/mcp-server-filesystem\nnpm ls -g --depth=1 | grep -E 'mcp-http-server|mcp-server-(commands|filesystem)'\n\n# Is anything listening on all interfaces?\nss -ltnp | grep -E '0\\.0\\.0\\.0|\\[::\\]'"
+    },
+    {
+      "h": "What should you do if you run these MCP servers?",
+      "ps": [
+        "This is the order I would work in, based on Pluto's and Rescana's advice:"
+      ],
+      "bullets": [
+        "**Prefer stdio.** Drop `--port` and `--host` unless you really need HTTP.",
+        "**Upgrade to 1.2.30**, and if you must use HTTP, pass `--host 127.0.0.1` explicitly instead of trusting any default.",
+        "**Never expose it raw.** Block the port at the firewall; for remote use, put it behind an authenticating reverse proxy or VPN.",
+        "**Limit the blast radius.** Run it as a low-privilege user and keep the filesystem server's allowed directories narrow.",
+        "**Assume compromise if it was reachable.** If a server listened on `::` or `0.0.0.0` on a network you don't control, investigate the host and rotate any credentials it could read.",
+        "**Plan a replacement.** The repository is archived, and the HTTP helper's old scoped name is now deprecated on npm for that reason."
+      ],
+      "image": {
+        "src": "/blog/ui-tars-mcp-server-rce-npm-fix/fig-2.webp",
+        "width": 1200,
+        "height": 675,
+        "alt": "Checklist: use stdio instead of HTTP, upgrade to 1.2.30 and pass --host 127.0.0.1, firewall the port or add an authenticating proxy, and rotate credentials if the server was ever reachable",
+        "caption": "Upgrading fixes the default; stdio and a firewall fix the exposure."
+      }
+    },
+    {
+      "h": "The lesson for MCP and npm maintainers",
+      "ps": [
+        "For me the real bug is the release gap. A fix that lives only in a Git commit protects nobody who installs from a registry, and scanners that match on version numbers had nothing to match. If you maintain a package, a security fix is not done until it is published and the dependent packages are bumped to it. If you consume one, check the registry version, not the advisory text.",
+        "It also echoes [the malicious agent skills on skills.sh](/blog/malicious-agent-skills-skills-sh): agent tooling gets installed fast and trusted with a shell. If you are building your own servers, I wrote down how I approach [MCP server development](/mcp-server-development), and safe defaults like a localhost bind are part of that."
+      ]
+    }
+  ],
+  "takeaway": "I publish npm packages, and the uncomfortable part here is how easy this mistake is to make: merge the fix, forget the release, archive the repo. If I had either UI-TARS MCP server installed, I would upgrade to 1.2.30 today, switch it to stdio, and check whether it ever listened beyond localhost. For my own packages, a security fix only counts once `npm view` shows it.",
+  "sources": [
+    {
+      "name": "OSV: CVE-2026-81735",
+      "url": "https://osv.dev/vulnerability/CVE-2026-81735"
+    },
+    {
+      "name": "Tenable: CVE-2026-81735",
+      "url": "https://www.tenable.com/cve/CVE-2026-81735"
+    },
+    {
+      "name": "npm: mcp-http-server (versions 1.2.4 and 1.2.5)",
+      "url": "https://www.npmjs.com/package/mcp-http-server"
+    },
+    {
+      "name": "npm: @agent-infra/mcp-server-commands",
+      "url": "https://www.npmjs.com/package/@agent-infra/mcp-server-commands"
+    },
+    {
+      "name": "Pluto Security: CVSS 10 in ByteDance UI-TARS MCP servers",
+      "url": "https://pluto.security/blog/cvss-10-in-bytedance"
+    },
+    {
+      "name": "Rescana: UI-TARS-desktop CVE-2026-81735 analysis",
+      "url": "https://www.rescana.com/post/bytedance-ui-tars-desktop-cve-2026-81735-mcp-servers-unauthenticated-command-execution-restrict-access-now"
+    }
+  ]
+}
