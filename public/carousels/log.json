@@ -451,5 +451,17 @@
       "https://www.openwall.com/lists/oss-security/2026/12/29/9",
       "https://cybersixt.com/originals/confusedtcp-linux-kernel"
     ]
+  },
+  {
+    "date": "2026-12-31",
+    "slug": "ui-tars-mcp-npm-fix-gap",
+    "title": "The fix was on GitHub. npm never got it.",
+    "file": "2026-12-31-ui-tars-mcp-npm-fix-gap.pdf",
+    "topic_summary": "ByteDance UI-TARS MCP servers CVE-2026-81735 (CVSS 10, VulnCheck CNA, published 27 Aug 2026): in HTTP mode @agent-infra/mcp-server-commands and mcp-server-filesystem (via mcp-http-server) bound to '::' with no auth; run_command passes input to child_process.exec. Fixed in GitHub commit c2ad42e but version stayed 1.2.4, so npm users kept the bug (~24k downloads 27 Aug-26 Dec); repo archived 9 Nov; THN reported active exploitation and VulnCheck KEV listing on 29 Dec. On 30 Dec npm got mcp-server-commands/filesystem 1.2.30 and mcp-http-server 1.2.5 with a 127.0.0.1 default; DNS-rebinding flaw GHSA-h392-jwjc-v348 (9.6) reported unpatched.",
+    "sources": [
+      "https://thehackernews.com/2026/12/hackers-exploit-cvss-100-bytedance-ui.html",
+      "https://www.cve.org/CVERecord?id=CVE-2026-81735",
+      "https://www.npmjs.com/package/@agent-infra/mcp-server-commands"
+    ]
   }
 ]
