@@ -463,5 +463,17 @@
       "https://www.cve.org/CVERecord?id=CVE-2026-81735",
       "https://www.npmjs.com/package/@agent-infra/mcp-server-commands"
     ]
+  },
+  {
+    "date": "2027-01-01",
+    "slug": "gemini-4-code-test-env-theft",
+    "title": "Someone copied Gemini 4 code. From a test box.",
+    "file": "2027-01-01-gemini-4-code-test-env-theft.pdf",
+    "topic_summary": "Google (blog by Heather Adkins and Chris Betz, 29 Dec 2026) disclosed that on 24-25 Dec 2026 an attacker exploited a vulnerability involving an employee credential to copy code from versions of Gemini 4 Hydrogen and Gemini 4 Carbon out of a standalone cloud testing environment. Google reports no signs of model tampering, insider involvement, or access to customer, user or training data, and no sign other (incl. unreleased) models were reached; access blocked, law enforcement engaged, no attribution. Unknown: whether weights were taken, how the credential was abused, detection date.",
+    "sources": [
+      "https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/",
+      "https://venturebeat.com/security/an-attacker-copied-gemini-4-code-from-a-google-test-environment-here-are-3-security-checks-for-yours",
+      "https://www.unite.ai/google-discloses-gemini-4-code-theft-from-cloud-testing-environment/"
+    ]
   }
 ]
