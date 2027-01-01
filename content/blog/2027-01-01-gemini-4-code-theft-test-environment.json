@@ -1,0 +1,115 @@
+{
+  "slug": "gemini-4-code-theft-test-environment",
+  "date": "2027-01-01",
+  "title": "Gemini 4 code theft: what Google's test environment breach teaches us",
+  "seoTitle": "Gemini 4 Code Theft: Lessons From Google's Test Env Breach",
+  "description": "How locked down is your staging account compared with prod? Google says Gemini 4 code was copied from a test environment. What we know and what to check.",
+  "tags": [
+    "AI security",
+    "Gemini 4",
+    "Cloud security",
+    "Identity and access"
+  ],
+  "carousel": "2027-01-01-gemini-4-code-test-env-theft.pdf",
+  "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7544621235750572032/",
+  "cover": {
+    "src": "/blog/gemini-4-code-theft-test-environment/cover.webp",
+    "og": "/blog/gemini-4-code-theft-test-environment/cover.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Title card reading Gemini 4 code theft: the test box was the way in. Copied on 24 and 25 December 2026 through an employee credential, disclosed on 29 December.",
+    "caption": "Google says code from Gemini 4 Hydrogen and Carbon was copied out of a standalone cloud testing environment."
+  },
+  "intro": [
+    "Think about the test or staging account at your company. Is it locked down as tightly as production, or is it the place where old keys and broad permissions pile up because \"it's only test\"? That question is at the centre of the **Gemini 4 code theft** Google disclosed on 29 December 2026.",
+    "Google says an attacker copied code from versions of **Gemini 4 Hydrogen** and **Gemini 4 Carbon** out of a standalone cloud testing environment, not production. The facts below come from reporting by TechTimes, Unite.AI, SiliconReport and The New Stack, which quote Google's post and Alphabet's SEC filing. Here is what is known, what is not, and what I would check in my own cloud accounts."
+  ],
+  "sections": [
+    {
+      "h": "What happened in the Gemini 4 code theft?",
+      "ps": [
+        "Per TechTimes, an attacker \"exploited a vulnerability involving an employee credential in a cloud testing environment\" and copied code on **24 and 25 December 2026**. SiliconReport stresses that the code sat in a standalone testing environment \"rather than production serving infrastructure.\"",
+        "Google announced it on Tuesday, 29 December, and Alphabet reported it to the SEC as a material cybersecurity incident. TechTimes notes the filing gives no cost estimate. Google's security teams blocked the attacker's access, and Google says it is working with law enforcement. No person, group or government has been publicly named."
+      ]
+    },
+    {
+      "h": "Were Gemini 4 model weights stolen?",
+      "ps": [
+        "We don't know. TechTimes puts it plainly: neither Google's announcement nor its securities filing says whether model weights were taken. Google also has not said how much code was copied or which versions it came from.",
+        "That distinction matters. Code is the software around a model: training, serving and tooling. Weights are the trained model itself. TechTimes quotes SentinelOne's Juan Andres Guerrero-Saade, via Reuters, saying that if \"model code\" means the inference stack, \"this isn't all that worrying.\" It also cites a Financial Times source saying rebuilding either model from the code alone would be difficult. Until Google says more, I would treat the weights question as open rather than assume either answer."
+      ],
+      "image": {
+        "src": "/blog/gemini-4-code-theft-test-environment/fig-1.webp",
+        "width": 1200,
+        "height": 675,
+        "alt": "List of what Google has said, such as code copied from Gemini 4 Hydrogen and Carbon and no customer, user or training data accessed, and what is still unknown, such as whether weights were taken and how the credential was abused",
+        "caption": "What Google has said, and what it has not."
+      }
+    },
+    {
+      "h": "What does Google say was not affected?",
+      "ps": [
+        "According to the reports, Google found:"
+      ],
+      "bullets": [
+        "**No sign of model tampering** and no insider involvement.",
+        "**No unauthorized access to customer, user or training data.**",
+        "**No indication other models were reached**, including unreleased ones.",
+        "**Products and operations running normally.**"
+      ]
+    },
+    {
+      "h": "How did the attacker get into Google's testing environment?",
+      "ps": [
+        "Nothing in the reports explains how the credential was abused or what security level applied to the test environment, and I won't guess. But the shape is familiar. Test and staging accounts often hold real artefacts, in this case model code, while getting less scrutiny than production. An employee credential that works there is a short path to those artefacts.",
+        "Google says it sees repeated attempts, at Google and elsewhere, to access, distill or exfiltrate model code, and that it relies on automated detection, anti-distillation measures, rapid account enforcement and its Secure AI Framework. TechTimes also points out that Google's Frontier Safety Framework ties security levels to protecting weights and does not mention source code. That gap is worth noticing in your own threat model too: the code around a model can be valuable even when the weights are safe.",
+        "This is the same lesson as [the fork pull request secret theft in CI](/blog/fork-pull-request-ci-attack): the environments we treat as \"not production\" often hold credentials that reach things we care about."
+      ]
+    },
+    {
+      "h": "How to check your own test environments for the same risk",
+      "ps": [
+        "You don't need a frontier model for this to apply. If your test account holds source, datasets, model files or signing keys, it is in scope. George Gerchow of Bedrock Data, quoted by TechTimes as general advice rather than a finding about Google, suggests three checks. I have added the commands I would start with on Google Cloud; the same ideas apply on AWS or Azure."
+      ],
+      "bullets": [
+        "**Remove leftover broad access and keys.** List who holds Owner, Editor or storage admin roles in test projects, and delete user-managed service account keys nobody can explain.",
+        "**Know who can download the crown jewels.** Identify every person and service account that can read the buckets or repos holding model code, weights or data.",
+        "**Make a bulk copy raise an alert.** Turn on Data Access audit logs for storage and alert on unusual volumes of object reads by a single identity.",
+        "**Treat test credentials like prod ones.** Short-lived tokens, phishing-resistant MFA for humans, and no shared accounts."
+      ],
+      "code": "# Who holds broad roles in the test project?\ngcloud projects get-iam-policy TEST_PROJECT --format=json \\\n  | jq '.bindings[] | select(.role|test(\"owner|editor|storage.admin\"))'\n\n# User-managed service account keys (long-lived, easy to leak)\ngcloud iam service-accounts keys list \\\n  --iam-account=SA_EMAIL --managed-by=user\n\n# Object reads in the last day (needs Data Access logs enabled)\ngcloud logging read \\\n  'protoPayload.methodName=\"storage.objects.get\"' \\\n  --project=TEST_PROJECT --freshness=1d --limit=50",
+      "image": {
+        "src": "/blog/gemini-4-code-theft-test-environment/fig-2.webp",
+        "width": 1200,
+        "height": 675,
+        "alt": "Four-step flow: find broad roles and old keys in test accounts, map who can read model code and data, alert on bulk object reads, and move test credentials to short-lived tokens with strong MFA",
+        "caption": "Four checks for any test account that holds real code or data."
+      }
+    },
+    {
+      "h": "What to watch next",
+      "ps": [
+        "The open questions are the ones that decide how serious this is: whether weights left Google's systems, how the credential was exploited, when the activity was detected and who was behind it. TechTimes also reports that Mistral disclosed a sandbox security incident on 27 December, and that Reuters could not say whether the two are related. I will update this post if Google publishes more detail."
+      ]
+    }
+  ],
+  "takeaway": "What I take from this is not about Gemini at all. Most of us have a test account that holds something real and is guarded less than production. Google disclosed it within days, but the entry point was a credential in a place that is easy to neglect. This week I'm going through my own non-production projects with the same three questions: who has broad access, who can read the valuable files, and would a bulk copy set off an alert.",
+  "sources": [
+    {
+      "name": "TechTimes: Gemini code theft and the open weights question",
+      "url": "https://www.techtimes.com/articles/333170/20261230/gemini-code-theft-google-has-not-said-whether-christmas-hack-reached-model-weights.htm"
+    },
+    {
+      "name": "Unite.AI: Google discloses Gemini 4 code theft from cloud testing environment",
+      "url": "https://www.unite.ai/google-discloses-gemini-4-code-theft-from-cloud-testing-environment/"
+    },
+    {
+      "name": "SiliconReport: Google says intruder stole Gemini 4 Hydrogen and Carbon model code",
+      "url": "https://www.siliconreport.com/google-says-intruder-stole-gemini-4-hydrogen-and-carbon-model-code"
+    },
+    {
+      "name": "The New Stack: Google Gemini code theft",
+      "url": "https://thenewstack.io/google-gemini-code-theft/"
+    }
+  ]
+}

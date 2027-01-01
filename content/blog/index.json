@@ -1,6 +1,16 @@
 {
-  "total": 36,
+  "total": 37,
   "latest": [
+    {
+      "kind": "article",
+      "date": "2027-01-01",
+      "title": "Gemini 4 code theft: what Google's test environment breach teaches us",
+      "description": "How locked down is your staging account compared with prod? Google says Gemini 4 code was copied from a test environment. What we know and what to check.",
+      "href": "/blog/gemini-4-code-theft-test-environment",
+      "cover": "/blog/gemini-4-code-theft-test-environment/cover.webp",
+      "coverAlt": "Title card reading Gemini 4 code theft: the test box was the way in. Copied on 24 and 25 December 2026 through an employee credential, disclosed on 29 December.",
+      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7544621235750572032/"
+    },
     {
       "kind": "article",
       "date": "2026-12-31",
@@ -20,16 +30,6 @@
       "cover": "/blog/confusedtcp-linux-remote-kernel-bug/cover.webp",
       "coverAlt": "Title card reading ConfusedTCP: one forged ICMP error, a remote kernel crash. CVE-2026-157840, fixed in Linux 7.4, 7.3.11 and 6.18.71.",
       "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7543896456903049216/"
-    },
-    {
-      "kind": "article",
-      "date": "2026-12-29",
-      "title": "Vim modeline flaw CVE-2026-160591: opening a file can run commands",
-      "description": "Would you think twice before opening a text file in Vim? A modeline flaw let a crafted file run commands in terminal Vim. Who is affected and how to fix.",
-      "href": "/blog/vim-modeline-command-execution",
-      "cover": "/blog/vim-modeline-command-execution/cover.webp",
-      "coverAlt": "Title card reading Vim modeline flaw: open a file, run a command. CVE-2026-160591, CVSS 8.5, fixed in Vim patch 9.2.1608.",
-      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7543534068630740992/"
     }
   ]
 }
