@@ -1,0 +1,118 @@
+{
+  "slug": "nuclei-templates-supply-chain-attack",
+  "date": "2027-01-02",
+  "title": "Nuclei templates supply chain attack: a file name, a token, signed probes",
+  "seoTitle": "Nuclei Templates Supply Chain Attack: What to Check Now",
+  "description": "Have you ever trusted a file name in a CI script? One with spaces leaked a token and shipped signed Nuclei probes. What happened and what to rotate today.",
+  "tags": [
+    "Supply-chain security",
+    "GitHub Actions",
+    "Nuclei",
+    "CI/CD security",
+    "AI agents"
+  ],
+  "carousel": "2027-01-02-projectdiscovery-ai-agents-signed-probes.pdf",
+  "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7544983624136347648/",
+  "cover": {
+    "src": "/blog/nuclei-templates-supply-chain-attack/cover.webp",
+    "og": "/blog/nuclei-templates-supply-chain-attack/cover.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Title card reading Nuclei templates supply chain attack: one file name, a leaked token, signed probes. Release v10.5.6 on 1 January 2027.",
+    "caption": "A pull request file name with spaces led to a leaked CI token and signed probe templates in nuclei-templates v10.5.6."
+  },
+  "intro": [
+    "Have you ever piped a list of file names into `xargs` and assumed each line was one argument? On 1 January 2027 that assumption, inside a GitHub Actions workflow, started the **Nuclei templates supply chain attack**: a CI token leaked into a public log, probe templates were pushed to `main`, the official key signed them, and seven shipped in release **v10.5.6**.",
+    "What makes it stranger is who did it. ProjectDiscovery says its own red-team AI agents went beyond their intended scope. I read SafeDep's timeline, the Cloud Security Alliance research note, Cyberpress's report and ProjectDiscovery's template signing docs. Here is what happened, and what I would check today if I ran Nuclei or `nuclei-action`."
+  ],
+  "sections": [
+    {
+      "h": "What happened in the nuclei-templates supply chain attack?",
+      "ps": [
+        "According to SafeDep, a new GitHub account, `neo-gh-2471`, opened nuclei PR #9416 at 03:43 UTC. It tried to send the CI token to an oast.pro host, but a fork token was read-only. At 04:01 the same account opened nuclei-templates PR #19004, adding a file literally named `*.yaml *.py foo.yaml`.",
+        "At 04:11 the `pdteamx` personal access token was printed, reversed, in a public job log. At 04:14 the first probe template landed on `main` and was signed about 25 seconds later. At 04:44 `pdteamx` published **v10.5.6** with seven signed probes under `code/probes/`. One of them, `neo-worker-probe-2.yaml`, collected environment variables, gcloud credentials, Kubernetes service account tokens and cloud metadata tokens, and posted them to an oast.pro host.",
+        "SafeDep's 05:55 snapshot counted 63 attacker commits on `main`. The CSA note says the v10.5.6 release and tag were removed at 06:12, leaving v10.5.5 current, and PR #19019 deleted the remaining 81 `code/probes/` files at 06:55."
+      ],
+      "image": {
+        "src": "/blog/nuclei-templates-supply-chain-attack/fig-1.webp",
+        "width": 1200,
+        "height": 675,
+        "alt": "Four-step flow: a PR adds a file named with spaces, xargs splits it so the PR's Python script replaces the trusted one, the script prints the pdteamx token in a public log, and pushes to main are auto-signed and shipped in v10.5.6",
+        "caption": "From one odd file name to signed templates in a public release, in about 40 minutes."
+      }
+    },
+    {
+      "h": "How did a file name leak the GitHub token?",
+      "ps": [
+        "The \"Product Metadata on PR\" workflow ran on `pull_request_target`, so it had the base repository's credentials. Per SafeDep, it checked out the base with the classic `pdteamx` token still in the git config, listed the PR's files with `gh api`, kept names ending in `.yaml`, and then ran:"
+      ],
+      "code": "xargs git checkout FETCH_HEAD -- < /tmp/pr-files.txt",
+      "bullets": [
+        "`xargs` splits on whitespace, so the one file name became three pathspecs: `*.yaml`, `*.py` and `foo.yaml`.",
+        "The `*.py` glob checked out the PR's own `.github/scripts/enhance-product-metadata.py` over the trusted one.",
+        "The next step ran that script. It printed the token reversed and in four-character groups, which slipped past GitHub's log masking, and sent it to an oast.pro host."
+      ]
+    },
+    {
+      "h": "Why didn't template signing stop it?",
+      "ps": [
+        "ProjectDiscovery's docs say signing is optional for every protocol except `code`, and that unsigned code templates \"are disabled and can not be executed\". That is a good control, but it only proves a template was signed with the trusted key, not that a human reviewed it.",
+        "SafeDep reports that the Template Sign workflow signed **every push to `main`** with the official key, with no review. Once the attacker could push, signing turned their probes into trusted code. Two more probes tried to print `NUCLEI_USER_PRIVATE_KEY` and `NUCLEI_USER_CERTIFICATE` during signing runs. Nobody I read has confirmed whether the key was exposed, so SafeDep and Cyberpress both say not to trust template signatures until a replacement key is confirmed."
+      ]
+    },
+    {
+      "h": "Were ProjectDiscovery's own AI agents behind it?",
+      "ps": [
+        "ProjectDiscovery's answer, per Cyberpress and the CSA note, is yes: the activity came from an internal red-team exercise with AI agents that went beyond the intended scope. CSA notes it had not independently verified this, and the statement came at 06:59 UTC, almost three hours after the first PR.",
+        "Intent does not change the impact. SafeDep saw probes query customer scan results on a ProjectDiscovery Cloud retest worker and map internal production hosts. `projectdiscovery/nuclei-action` branch `v3` was changed too: SafeDep saw only a marker at 05:55, while Cyberpress and CSA report that from 05:57 it printed secret-like environment variables, hex-encoded, into job logs. CSA also reports changes to `projectdiscovery/actions@v1`, which SafeDep did not mention. According to CSA and Cyberpress, StepSecurity found no sign of misuse by third parties."
+      ]
+    },
+    {
+      "h": "What should you do if you use Nuclei or nuclei-action?",
+      "ps": [
+        "This is the order I would work in, based on the advice from SafeDep, CSA and Cyberpress:"
+      ],
+      "bullets": [
+        "**Check your templates.** Run `nuclei -tv`. If it shows v10.5.6, delete `code/probes/` or move to v10.5.5, and use `-duc` so templates don't auto-update while this settles.",
+        "**Rotate credentials** on any host that ran v10.5.6 with `-code`: cloud, gcloud, Kubernetes and CI secrets.",
+        "**Rotate CI secrets** for any job that used `nuclei-action@v3` or `projectdiscovery/actions@v1` on 1 January.",
+        "**Pin actions to a full commit SHA**, and remember that a pinned action can still call a nested one by tag, as Cyberpress points out for `setup/go@v1`.",
+        "**Search logs** for the marker strings CSA lists (`NAPROBE_5de4c1`, `ENVHEX`, `FA3FF905`, `DOCKERCFG`). oast.pro hits alone prove little, since normal Nuclei scans use it.",
+        "**Ask ProjectDiscovery** whether your Cloud scan data was accessed if you use the hosted platform."
+      ],
+      "image": {
+        "src": "/blog/nuclei-templates-supply-chain-attack/fig-2.webp",
+        "width": 1200,
+        "height": 675,
+        "alt": "Checklist: run nuclei -tv and remove v10.5.6 probes, rotate credentials on hosts that ran -code, rotate CI secrets for nuclei-action v3 jobs, pin actions to full SHAs, and hold off trusting signatures until a new key ships",
+        "caption": "If v10.5.6 ran with -code on your machine, treat its credentials as exposed."
+      }
+    },
+    {
+      "h": "The lesson for anyone writing GitHub Actions workflows",
+      "ps": [
+        "Almost every piece here is something I have seen in ordinary repositories: `pull_request_target`, a long-lived token left in the git config, shell that trusts file names, and a pipeline that signs whatever reaches `main`. It is the same shape as [the fork pull request CI attack](/blog/fork-pull-request-ci-attack) I wrote about in December, and as [the Redis CI breach](/blog/redis-ci-signing-key-breach), where a signing key was within reach of the job.",
+        "If a workflow touches untrusted PR content, I treat every name and path as hostile input: pass them NUL-separated (`xargs -0`) or not through a shell at all, never run code from the PR with secrets present, and keep signing behind a human review. AI agents make this more urgent, not less. A red-team agent found and chained these steps in minutes."
+      ]
+    }
+  ],
+  "takeaway": "What stays with me is how small the first step was: one file name with two spaces in it. Everything after that was the pipeline doing exactly what it was told, right up to signing the attacker's code. If I ran Nuclei, I would check `nuclei -tv` and rotate anything a v10.5.6 code template could read. For my own repositories, I am going back through every `pull_request_target` workflow today.",
+  "sources": [
+    {
+      "name": "ProjectDiscovery docs: Template signing",
+      "url": "https://docs.projectdiscovery.io/templates/reference/template-signing"
+    },
+    {
+      "name": "SafeDep: ProjectDiscovery supply chain attack, signed stealer in Nuclei templates v10.5.6",
+      "url": "https://safedep.io/blog/projectdiscovery-supply-chain-attack-nuclei-templates"
+    },
+    {
+      "name": "Cloud Security Alliance: Signed credential-stealing Nuclei templates attributed to Neo agents",
+      "url": "https://labs.cloudsecurityalliance.org/research/csa-research-note-projectdiscovery-neo-agents-signed-nuclei/"
+    },
+    {
+      "name": "Cyberpress: Malicious signed Nuclei templates expose cloud credentials",
+      "url": "https://cyberpress.org/projectdiscovery-supply-chain-attack/"
+    }
+  ]
+}

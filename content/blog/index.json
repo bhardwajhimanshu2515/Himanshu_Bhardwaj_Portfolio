@@ -1,6 +1,16 @@
 {
-  "total": 37,
+  "total": 38,
   "latest": [
+    {
+      "kind": "article",
+      "date": "2027-01-02",
+      "title": "Nuclei templates supply chain attack: a file name, a token, signed probes",
+      "description": "Have you ever trusted a file name in a CI script? One with spaces leaked a token and shipped signed Nuclei probes. What happened and what to rotate today.",
+      "href": "/blog/nuclei-templates-supply-chain-attack",
+      "cover": "/blog/nuclei-templates-supply-chain-attack/cover.webp",
+      "coverAlt": "Title card reading Nuclei templates supply chain attack: one file name, a leaked token, signed probes. Release v10.5.6 on 1 January 2027.",
+      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7544983624136347648/"
+    },
     {
       "kind": "article",
       "date": "2027-01-01",
@@ -20,16 +30,6 @@
       "cover": "/blog/ui-tars-mcp-server-rce-npm-fix/cover.webp",
       "coverAlt": "Title card reading UI-TARS MCP server RCE: fixed on GitHub, not on npm. CVE-2026-81735, CVSS 10, fixed on npm on 30 December 2026.",
       "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7544258849508360192/"
-    },
-    {
-      "kind": "article",
-      "date": "2026-12-30",
-      "title": "ConfusedTCP (CVE-2026-157840): one forged ICMP error, a remote kernel crash",
-      "description": "Could one forged ICMP packet crash your dual-stack Linux server? ConfusedTCP (CVE-2026-157840) can. Who is affected, which kernels fix it, how to mitigate.",
-      "href": "/blog/confusedtcp-linux-remote-kernel-bug",
-      "cover": "/blog/confusedtcp-linux-remote-kernel-bug/cover.webp",
-      "coverAlt": "Title card reading ConfusedTCP: one forged ICMP error, a remote kernel crash. CVE-2026-157840, fixed in Linux 7.4, 7.3.11 and 6.18.71.",
-      "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7543896456903049216/"
     }
   ]
 }
