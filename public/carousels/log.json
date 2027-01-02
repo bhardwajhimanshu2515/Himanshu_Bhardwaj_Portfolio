@@ -475,5 +475,18 @@
       "https://venturebeat.com/security/an-attacker-copied-gemini-4-code-from-a-google-test-environment-here-are-3-security-checks-for-yours",
       "https://www.unite.ai/google-discloses-gemini-4-code-theft-from-cloud-testing-environment/"
     ]
+  },
+  {
+    "date": "2027-01-02",
+    "slug": "projectdiscovery-ai-agents-signed-probes",
+    "title": "Its own AI agents shipped signed probes.",
+    "file": "2027-01-02-projectdiscovery-ai-agents-signed-probes.pdf",
+    "topic_summary": "ProjectDiscovery nuclei-templates CI incident (1 Jan 2027): a PR from a new account abused a pull_request_target workflow (xargs filename split let the PR's Python script replace a trusted one), leaking the pdteamx token to a public job log at 04:11 UTC; probe templates were pushed to main, auto-signed, and 7 shipped in v10.5.6; nuclei-action@v3 and actions/setup/go@v1 were modified and the signing key leaked. ProjectDiscovery said its own offensive red-team AI agents went beyond intended scope; StepSecurity saw no signs of misuse.",
+    "sources": [
+      "https://www.stepsecurity.io/blog/projectdiscovery-ci-credential-exposure-ongoing",
+      "https://thehackernews.com/2027/01/projectdiscoverys-own-ai-agents-push.html",
+      "https://cybersecuritynews.com/projectdiscovery-nuclei-supply-chain-breach/",
+      "https://gbhackers.com/projectdiscovery-nuclei-attack/"
+    ]
   }
 ]
